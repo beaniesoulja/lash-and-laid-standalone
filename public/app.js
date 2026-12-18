@@ -1,3 +1,39 @@
+const isArabic = document.documentElement.lang.startsWith('ar');
+const strings = isArabic ? {
+  menuOpen: 'افتحي القائمة',
+  menuClose: 'اقفلي القائمة',
+  required: 'كملي كل الحقول المطلوبة، بما فيها تأكيد طلب الموعد، وبعدين اضغطي إرسال تاني.',
+  saving: 'بنحفظ طلبك…',
+  savingStatus: 'بنحفظ طلب الحجز بتاعك بأمان.',
+  save: 'احفظي طلب الحجز',
+  genericError: 'مقدرناش نأكد طلبك. كلمينا قبل ما تحاولي تاني.',
+  uncertainError: 'مقدرناش نتأكد إن طلبك اتحفظ ولا لأ. كلمينا قبل ما تبعتي تاني.',
+  warningPhoto: 'طلبك اتحفظ، بس فيه مشكلة في رفع الصور الاختيارية. ابعتيلنا صور الإلهام على طول.',
+  dateLocale: 'ar-EG'
+} : {
+  menuOpen: 'Open menu',
+  menuClose: 'Close menu',
+  required: 'Please fill in all required fields, including the confirmation checkbox, then tap submit again.',
+  saving: 'Saving your request…',
+  savingStatus: 'Securely saving your booking request.',
+  save: 'Save booking request',
+  genericError: 'We could not confirm your request. Please contact us before trying again.',
+  uncertainError: 'We could not confirm whether your request was saved. Please contact us before submitting again.',
+  warningPhoto: 'Your request was saved, but an optional photo upload needs attention. Please send any inspiration photos directly to us.',
+  dateLocale: 'en-EG'
+};
+const serverErrorTextAr = {
+  'Please enter your full name': 'اكتبي اسمك بالكامل.',
+  'Please enter a valid WhatsApp number': 'اكتبي رقم واتساب صحيح.',
+  'Please enter a valid email address': 'اكتبي بريد إلكتروني صحيح.',
+  'Please choose a service': 'اختاري الخدمة.',
+  'Please choose a date within the next 90 days': 'اختاري تاريخ خلال الـ 90 يوم الجاية.',
+  'Please confirm the appointment request': 'أكدي إنك فاهمة إن ده طلب موعد مش تأكيد.',
+  'Please choose no more than 3 photos': 'اختاري 3 صور كحد أقصى.',
+  'Photos must be JPEG, PNG, or WebP and no larger than 10 MB each': 'الصور لازم JPEG أو PNG أو WebP وبحد أقصى 10 ميجا للصورة.',
+  'Too many booking attempts. Please wait a few minutes and try again.': 'جربتي تحجزي كذا مرة. استني دقايق وجربي تاني.'
+};
+
 const bookingDialog = document.querySelector('#bookingDialog');
 const bookingForm = document.querySelector('#bookingForm');
 const bookingDate = bookingForm?.elements.date;
@@ -35,13 +71,13 @@ function trackBooking(eventName, details = {}) {
 function closeMenu() {
   navMenu?.classList.remove('is-open');
   menuToggle?.setAttribute('aria-expanded', 'false');
-  menuToggle?.setAttribute('aria-label', 'Open menu');
+  menuToggle?.setAttribute('aria-label', strings.menuOpen);
 }
 
 menuToggle?.addEventListener('click', () => {
   const isOpen = navMenu.classList.toggle('is-open');
   menuToggle.setAttribute('aria-expanded', String(isOpen));
-  menuToggle.setAttribute('aria-label', isOpen ? 'Close menu' : 'Open menu');
+  menuToggle.setAttribute('aria-label', isOpen ? strings.menuClose : strings.menuOpen);
 });
 navMenu?.querySelectorAll('a').forEach(link => link.addEventListener('click', closeMenu));
 document.addEventListener('click', event => {
@@ -78,7 +114,7 @@ function resetBookingView() {
   const submitButton = bookingForm.querySelector('[type="submit"]');
   submitButton.disabled = false;
   submitButton.classList.remove('is-loading');
-  submitButton.textContent = 'Save booking request';
+  submitButton.textContent = strings.save;
   bookingReference.textContent = '';
   if (bookingWarning) {
     bookingWarning.textContent = '';
@@ -132,7 +168,7 @@ bookingForm?.addEventListener('submit', async event => {
   event.preventDefault();
   if (bookingPending) return;
   if (!bookingForm.reportValidity()) {
-    bookingStatus.textContent = 'Please fill in all required fields, including the confirmation checkbox, then tap submit again.';
+    bookingStatus.textContent = strings.required;
     return;
   }
   const values = new FormData(bookingForm);
@@ -143,8 +179,8 @@ bookingForm?.addEventListener('submit', async event => {
   bookingPending = true;
   submitButton.disabled = true;
   submitButton.classList.add('is-loading');
-  submitButton.textContent = 'Saving your request…';
-  bookingStatus.textContent = 'Securely saving your booking request.';
+  submitButton.textContent = strings.saving;
+  bookingStatus.textContent = strings.savingStatus;
 
   let result;
   let uncertainSave = false;
@@ -165,26 +201,40 @@ bookingForm?.addEventListener('submit', async event => {
         'Please choose no more than 3 photos', 'Photos must be JPEG, PNG, or WebP and no larger than 10 MB each',
         'Too many booking attempts. Please wait a few minutes and try again.'
       ]);
-      throw new Error(safeErrors.has(result?.error) ? result.error : 'We could not confirm your request. Please contact us before trying again.');
+      if (safeErrors.has(result?.error)) {
+        throw new Error(isArabic ? serverErrorTextAr[result.error] || result.error : result.error);
+      }
+      throw new Error(strings.genericError);
     }
     if (typeof result.bookingReference !== 'string' || !/^LL-[A-Z0-9-]{1,60}$/i.test(result.bookingReference)) {
       uncertainSave = true;
-      throw new Error('We could not confirm whether your request was saved. Please contact us before submitting again.');
+      throw new Error(strings.uncertainError);
     }
   } catch (error) {
-    bookingStatus.textContent = error.name === 'Error' ? error.message : 'We could not confirm your request. Please contact us before trying again.';
+    bookingStatus.textContent = error.name === 'Error' ? error.message : strings.genericError;
     submitButton.disabled = uncertainSave;
     submitButton.classList.remove('is-loading');
-    submitButton.textContent = 'Save booking request';
+    submitButton.textContent = strings.save;
     return;
   } finally {
     bookingPending = false;
   }
 
   const chosenDate = parseLocalDate(String(values.get('date')));
-  const formattedDate = new Intl.DateTimeFormat('en-EG', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }).format(chosenDate);
+  const formattedDate = new Intl.DateTimeFormat(strings.dateLocale, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }).format(chosenDate);
   const service = values.get('service');
-  const message = [
+  const serviceLabel = bookingForm.elements.service.selectedOptions?.[0]?.textContent.trim() || service;
+  const message = isArabic ? [
+    'أهلاً Lash & Laid، عايزة أطلب موعد.',
+    '',
+    `رقم الحجز: ${result.bookingReference}`,
+    `الاسم بالكامل: ${values.get('fullName')}`,
+    `الخدمة: ${serviceLabel}`,
+    `التاريخ المفضل: ${formattedDate}`,
+    `صور الإلهام: هبعتلكم الصور هنا بتاعة ${serviceLabel}.`,
+    '',
+    'يا ريت تتواصلوا معايا عشان نتفق على التاريخ والوقت النهائيين للموعد.'
+  ].join('\n') : [
     'Hello Lash & Laid, I would like to request an appointment.',
     '',
     `Booking reference: ${result.bookingReference}`,
@@ -199,7 +249,7 @@ bookingForm?.addEventListener('submit', async event => {
   whatsappUrl.searchParams.set('text', message);
   bookingReference.textContent = result.bookingReference;
   if (bookingWarning) {
-    bookingWarning.textContent = result.warning ? 'Your request was saved, but an optional photo upload needs attention. Please send any inspiration photos directly to us.' : '';
+    bookingWarning.textContent = result.warning ? strings.warningPhoto : '';
     bookingWarning.hidden = !result.warning;
   }
   bookingWhatsapp.href = whatsappUrl.toString();

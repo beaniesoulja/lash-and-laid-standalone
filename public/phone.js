@@ -1,4 +1,18 @@
 (() => {
+  const isArabic = document.documentElement.lang === 'ar';
+  const text = isArabic ? {
+    loadError: 'أداة كود الدولة مش اشتغلت. اعمل refresh للصفحة.',
+    countryCode: 'كود الدولة:',
+    found: count => `${count} نتيجة. اختاري من القائمة أو استخدمي الأسهم وEnter.`,
+    notFound: 'مفيش دولة بالاسم أو كود الاتصال ده. جرّبي اسم الدولة أو كود الاتصال.',
+    invalid: 'اكتبي رقم صحيح للدولة اللي اخترتيها، أو الصقي الرقم كامل وهو بيبدأ بـ +.'
+  } : {
+    loadError: 'The country-code tool could not load. Please reload the page.',
+    countryCode: 'Country code:',
+    found: count => `${count} ${count === 1 ? 'country' : 'countries'} found. Tap to select, or use arrow keys and Enter.`,
+    notFound: 'No matching country. Try the country name or calling code.',
+    invalid: 'Please enter a valid number for the selected country, or paste the full number starting with +.'
+  };
   const form = document.querySelector('#bookingForm');
   const input = document.querySelector('#phoneNational');
   const toggle = document.querySelector('#countryToggle');
@@ -9,15 +23,16 @@
   const lib = window.libphonenumber;
   if (!form || !input) return;
   if (!lib) {
-    input.setCustomValidity('The country-code tool could not load. Please reload the page.');
+    input.setCustomValidity(text.loadError);
     return;
   }
   let selected = 'EG';
   let highlighted = -1;
-  const names = new Intl.DisplayNames(['en'], { type: 'region' });
+  const names = new Intl.DisplayNames([isArabic ? 'ar-EG' : 'en'], { type: 'region' });
+  const englishNames = new Intl.DisplayNames(['en'], { type: 'region' });
   const flag = code => String.fromCodePoint(...[...code].map(c => 127397 + c.charCodeAt(0)));
-  const countries = lib.getCountries().map(code => ({ code, name: names.of(code), dial: '+' + lib.getCountryCallingCode(code), flag: flag(code) }))
-    .sort((a, b) => a.name.localeCompare(b.name));
+  const countries = lib.getCountries().map(code => ({ code, name: names.of(code), englishName: englishNames.of(code), dial: '+' + lib.getCountryCallingCode(code), flag: flag(code) }))
+    .sort((a, b) => a.name.localeCompare(b.name, isArabic ? 'ar-EG' : 'en'));
   let visible = countries;
   function closePicker() {
     panel.hidden = true;
@@ -30,11 +45,11 @@
     const country = countries.find(c => c.code === code);
     toggle.querySelector('[data-country-flag]').textContent = country.flag;
     toggle.querySelector('[data-country-code]').textContent = country.dial;
-    toggle.setAttribute('aria-label', `Country code: ${country.name} ${country.dial}`);
+    toggle.setAttribute('aria-label', `${text.countryCode} ${country.name} ${country.dial}`);
   }
   function render() {
     const query = search.value.trim().toLowerCase().replace(/^00/, '+');
-    visible = countries.filter(c => `${c.name} ${c.code} ${c.dial}`.toLowerCase().includes(query));
+    visible = countries.filter(c => `${c.name} ${c.englishName} ${c.code} ${c.dial}`.toLowerCase().includes(query));
     highlighted = -1;
     search.removeAttribute('aria-activedescendant');
     list.replaceChildren(...visible.map(c => {
@@ -46,7 +61,7 @@
       option.addEventListener('click', () => { selectCountry(c.code); closePicker(); validate(); input.focus({ preventScroll: true }); });
       return option;
     }));
-    results.textContent = visible.length ? `${visible.length} ${visible.length === 1 ? 'country' : 'countries'} found. Tap to select, or use arrow keys and Enter.` : 'No matching country. Try the country name or calling code.';
+    results.textContent = visible.length ? text.found(visible.length) : text.notFound;
   }
   toggle.addEventListener('click', () => {
     if (!panel.hidden) { closePicker(); return; }
@@ -88,7 +103,7 @@
     const value = raw.startsWith('00') ? '+' + raw.slice(2) : raw;
     const parsed = lib.parsePhoneNumberFromString(value, { defaultCountry: selected, extract: false });
     if (!parsed || parsed.ext || !parsed.isValid() || !parsed.country || (!value.startsWith('+') && parsed.country !== selected)) {
-      input.setCustomValidity('Please enter a valid number for the selected country, or paste the full number starting with +.');
+      input.setCustomValidity(text.invalid);
       return false;
     }
     if (value.startsWith('+')) selectCountry(parsed.country);

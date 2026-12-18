@@ -2,10 +2,15 @@ import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { join } from 'node:path';
+import { blogPosts } from '../content/blog-posts.mjs';
+import { blogPosts as blogPostsAr } from '../content/blog-posts.ar.mjs';
 const root = fileURLToPath(new URL('../public/', import.meta.url));
-const routes = ['/', '/hair-services/', '/lash-extensions/', '/booking/', '/contact/'];
+const baseRoutes = ['/', '/hair-services/', '/lash-extensions/', '/booking/', '/contact/'];
+const blogRoutes = ['/blog/', ...new Set([...blogPosts, ...blogPostsAr].map(post => `/blog/${post.slug}/`))];
+const routes = [...baseRoutes, ...blogRoutes].flatMap(route => [route, `/ar${route}`]);
 const read = route => readFileSync(join(root, route, 'index.html'), 'utf8');
 const home = read('/');
+const homeAr = read('/ar/');
 const hairPage = read('/hair-services/');
 assert.ok(hairPage.includes('id="frontal-or-closure"'), 'Hair guide is present');
 assert.ok(!home.includes('/assets/frontal-closure-guide/'), 'Guide images are not added to homepage payload');
@@ -26,13 +31,23 @@ const sitemap = readFileSync(join(root, 'sitemap.xml'), 'utf8');
 const titles = new Set();
 for (const route of routes) {
   const html = read(route);
+  const isArabic = route.startsWith('/ar/');
+  const englishRoute = isArabic ? route.slice(3) : route;
+  if (isArabic) assert.ok(html.includes('<html lang="ar" dir="rtl">'), `${route}: Arabic document direction`);
+  else assert.ok(html.includes('<html lang="en"'), `${route}: English document language`);
   assert.equal((html.match(/<h1\b/g) || []).length, 1, `${route}: one h1`);
   assert.ok(html.includes(`<link rel="canonical" href="https://www.lashandlaid.com${route}">`));
+  assert.ok(html.includes(`<link rel="alternate" hreflang="en" href="https://www.lashandlaid.com${englishRoute}">`), `${route}: en hreflang`);
+  assert.ok(html.includes(`<link rel="alternate" hreflang="ar" href="https://www.lashandlaid.com/ar${englishRoute}">`), `${route}: ar hreflang`);
+  assert.ok(html.includes(`<link rel="alternate" hreflang="x-default" href="https://www.lashandlaid.com${englishRoute}">`), `${route}: x-default hreflang`);
+  const languageSwitch = html.match(/<a\b[^>]*\bdata-lang-switch\b[^>]*>/)?.[0];
+  assert.ok(languageSwitch, `${route}: visible language switch`);
+  assert.ok(languageSwitch.includes(`href="${isArabic ? englishRoute : `/ar${englishRoute}`}"`), `${route}: language switch targets its counterpart`);
   assert.ok(sitemap.includes(`<loc>https://www.lashandlaid.com${route}</loc>`));
   const title = html.match(/<title>(.*?)<\/title>/)[1];
   assert.ok(!titles.has(title), `${route}: unique title`); titles.add(title);
   for (const block of html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)) JSON.parse(block[1]);
-  assert.equal(dialog(html), dialog(home), `${route}: unchanged shared booking form`);
+  assert.equal(dialog(html), dialog(isArabic ? homeAr : home), `${route}: unchanged shared booking form`);
   assert.ok(!html.includes('LashAndLaidBookingsBot'), 'No customer links to staff bot');
   for (const match of html.matchAll(/(?:href|src)="([^"]+)"/g)) {
     const target = match[1];
@@ -56,13 +71,16 @@ if (process.env.PREVIEW_ORIGIN) {
   assert.equal(missing.status, 404);
   assert.ok((await missing.text()).includes('noindex'));
   const redirect = await fetch(`${process.env.PREVIEW_ORIGIN}/hair-services?utm_source=test`, {redirect:'manual'});
-  assert.equal(redirect.status, 301);
+  assert.ok([301, 308].includes(redirect.status), 'slashless URL permanently redirects');
   assert.equal(redirect.headers.get('location'), '/hair-services/?utm_source=test');
+  const redirectAr = await fetch(`${process.env.PREVIEW_ORIGIN}/ar/hair-services?utm_source=test`, {redirect:'manual'});
+  assert.ok([301, 308].includes(redirectAr.status), 'slashless Arabic URL permanently redirects');
+  assert.equal(redirectAr.headers.get('location'), '/ar/hair-services/?utm_source=test');
 }
-console.log('PASS: 5 canonical pages, unique titles, JSON-LD, sitemap, local links and unchanged booking forms.');
+console.log(`PASS: ${routes.length} bilingual canonical pages, unique titles, hreflang, JSON-LD, sitemap, local links and unchanged booking forms.`);
 
-for (const route of ["", "hair-services/", "lash-extensions/", "booking/", "contact/"]) {
-  const page = readFileSync(new URL(`../public/${route}index.html`, import.meta.url), "utf8");
+for (const route of routes) {
+  const page = read(route);
   assert.match(page, /data-booking-endpoint="\/api\/submit-booking"/, "same-origin Cloudflare booking endpoint");
   assert.match(page, /<input[^>]*name="email"[^>]*required/, "email is required on every page");
   assert.doesNotMatch(page, /Email (?:address \(optional\)|is optional)/, "email is never described as optional");

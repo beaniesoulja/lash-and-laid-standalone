@@ -5,7 +5,9 @@
   "type": "module",
   "scripts": {
     "start": "node server.mjs",
-    "check": "node --check server.mjs && node --check public/app.js && node --check public/analytics.js && node --check public/phone.js",
+    "build": "node scripts/build-service-pages.mjs && node scripts/build-blog.mjs && node scripts/build-sitemap.mjs",
+    "check": "node --check server.mjs && node --check public/app.js && node --check public/analytics.js && node --check public/phone.js && node --check scripts/build-helpers.mjs && node --check scripts/build-service-pages.mjs && node --check scripts/build-blog.mjs && node --check scripts/build-sitemap.mjs",
+    "check:pages": "node scripts/check-service-pages.mjs && node scripts/check-blog.mjs && node scripts/check-social.mjs",
     "build:phone": "node scripts/build-phone-assets.mjs"
   },
   "engines": {
