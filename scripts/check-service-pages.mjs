@@ -1,11 +1,11 @@
 import assert from 'node:assert/strict';
-import { readFileSync, existsSync } from 'node:fs';
+import { readFileSync, existsSync, statSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { join } from 'node:path';
 import { blogPosts } from '../content/blog-posts.mjs';
 import { blogPosts as blogPostsAr } from '../content/blog-posts.ar.mjs';
 const root = fileURLToPath(new URL('../public/', import.meta.url));
-const baseRoutes = ['/', '/hair-services/', '/lash-extensions/', '/booking/', '/contact/'];
+const baseRoutes = ['/', '/hair-services/', '/lash-extensions/', '/wig-customization/', '/booking/', '/contact/'];
 const blogRoutes = ['/blog/', ...new Set([...blogPosts, ...blogPostsAr].map(post => `/blog/${post.slug}/`))];
 const routes = [...baseRoutes, ...blogRoutes].flatMap(route => [route, `/ar${route}`]);
 const read = route => readFileSync(join(root, route, 'index.html'), 'utf8');
@@ -15,11 +15,15 @@ const hairPage = read('/hair-services/');
 assert.ok(hairPage.includes('id="frontal-or-closure"'), 'Hair guide is present');
 assert.ok(!home.includes('/assets/frontal-closure-guide/'), 'Guide images are not added to homepage payload');
 for (let slide = 1; slide <= 6; slide++) {
-  const imageName = slide === 1 ? 'slide-1-clean.png' : `slide-${slide}.png`;
+  const imageName = slide === 1 ? 'slide-1-clean.webp' : `slide-${slide}.webp`;
   assert.ok(hairPage.includes(`href="/assets/frontal-closure-guide/${imageName}"`), `Guide slide ${slide} available at full size`);
   assert.ok(hairPage.includes(`src="/assets/frontal-closure-guide/${imageName}"`), `Guide slide ${slide} displayed`);
+  const imagePath = join(root, 'assets', 'frontal-closure-guide', imageName);
+  assert.ok(existsSync(imagePath), `${imageName} exists`);
+  assert.ok(statSync(imagePath).size < 150 * 1024, `${imageName} is optimised under 150 KB`);
 }
 assert.ok(!hairPage.includes('/assets/frontal-closure-guide/slide-1.png'), 'Original contact-strip cover is not displayed or linked');
+assert.ok(!hairPage.includes('/assets/frontal-closure-guide/slide-1-clean.png'), 'Unoptimised cover PNG is not referenced');
 const hairServices = ['Frontal Installation', 'Wig Revamping', 'Wig Styling', 'Wig Customization', 'Glueless Frontal Installation', 'Wig Maintenance'];
 const lashServices = ['Lash Extension', 'Lash Refill', 'Lash Removal', 'Strip Lash Application'];
 for (const [route, services] of [['/', [...hairServices, ...lashServices]], ['/hair-services/', hairServices], ['/lash-extensions/', lashServices]]) {

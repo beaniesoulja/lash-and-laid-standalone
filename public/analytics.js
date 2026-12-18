@@ -1,4 +1,4 @@
-// Add the GA4 and Meta IDs to this script tag in index.html only after the accounts are ready.
+// IDs are read from the script tag's data-ga4-id and data-meta-pixel-id attributes.
 // No third-party tag loads before the visitor has opted in.
 const trackingScript = document.currentScript;
 const ga4Id = /^G-[A-Z0-9]+$/.test(trackingScript?.dataset.ga4Id || '') ? trackingScript.dataset.ga4Id : '';
@@ -49,7 +49,9 @@ function enableTags() {
     pixel.queue = [];
     pixel.loaded = true;
     pixel.version = '2.0';
+    pixel.push = pixel;
     window.fbq = pixel;
+    window._fbq = window._fbq || pixel;
     window.fbq('init', metaPixelId);
     window.fbq('track', 'PageView');
     addScript('https://connect.facebook.net/en_US/fbevents.js');

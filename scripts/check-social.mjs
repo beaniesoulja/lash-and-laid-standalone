@@ -37,7 +37,7 @@ function jpegDimensions(buffer) {
 
 const sitemap = readFileSync(join(root, 'sitemap.xml'), 'utf8');
 const urls = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(match => match[1]);
-assert.equal(urls.length, 20, '20 indexable pages');
+assert.equal(urls.length, 22, '22 indexable pages');
 const seenImages = new Set();
 
 for (const url of urls) {

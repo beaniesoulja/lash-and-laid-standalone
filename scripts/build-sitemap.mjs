@@ -7,7 +7,7 @@ import { origin, publicDir } from './build-helpers.mjs';
 
 // Bump when the static page copy or shared header/footer changes.
 const updated = '2026-12-18';
-const staticRoutes = ['/', '/hair-services/', '/lash-extensions/', '/booking/', '/contact/'];
+const staticRoutes = ['/', '/hair-services/', '/lash-extensions/', '/wig-customization/', '/booking/', '/contact/'];
 const blogRoutes = ['/blog/', ...blogPosts.map(post => `/blog/${post.slug}/`)];
 
 if (blogPosts.map(post => post.slug).join() !== blogPostsAr.map(post => post.slug).join()) {

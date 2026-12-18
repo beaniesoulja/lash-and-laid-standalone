@@ -54,7 +54,7 @@ for (const { locale, posts, intro } of locales) {
   }
 }
 
-const allSiteRoutes = ['/', '/hair-services/', '/lash-extensions/', '/booking/', '/contact/', '/blog/', ...blogPostsEn.map(post => `/blog/${post.slug}/`)];
+const allSiteRoutes = ['/', '/hair-services/', '/lash-extensions/', '/wig-customization/', '/booking/', '/contact/', '/blog/', ...blogPostsEn.map(post => `/blog/${post.slug}/`)];
 const sitemap = readFileSync(join(root, 'sitemap.xml'), 'utf8');
 const locs = new Set([...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(match => match[1]));
 assert.equal(locs.size, allSiteRoutes.length * 2, 'sitemap contains both languages');
