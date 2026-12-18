@@ -1,12 +1,14 @@
-# Lash & Laid landing page
+# Lash & Laid website and journal
 
-This is the independent, self-hosted Lash & Laid booking landing page. It has no customer checkout or website administration area.
+This is the independent, self-hosted Lash & Laid booking website, with an Egyptian Arabic version and a bilingual journal. It has no customer checkout or website administration area.
 
 The production canonical URL is `https://www.lashandlaid.com`. The apex domain and Cloudflare Pages project hostname permanently redirect to this `www` address while preserving the request path and query string.
 
 ## Included
 
 - Responsive branded landing page
+- Egyptian Arabic homepage and service pages under `/ar/`, with RTL layout and a visible language switch
+- Bilingual journal (`/blog/` and `/ar/blog/`) with four launch guides per language
 - Mobile-first navigation and landing animation
 - Hair and lash service presentation
 - Appointment request form with international WhatsApp numbers and optional email
@@ -17,12 +19,40 @@ The production canonical URL is `https://www.lashandlaid.com`. The apex domain a
 - Branded, mobile-friendly HTML staff and optional customer emails with plain-text fallbacks and one-tap WhatsApp follow-up
 - WhatsApp handoff containing the booking reference
 - Instagram, TikTok, Snapchat, and WhatsApp links
+- Reciprocal `hreflang` annotations, `x-default` to English, and a sitemap covering both languages
 
 ## Run locally
 
 1. Install Node.js 20 or newer.
 2. Run `npm start` in this folder.
 3. Open `http://127.0.0.1:3000`.
+
+## Content and static builds
+
+The site is still plain static HTML, but the repeated page shells are generated. English remains at the existing root URLs. Arabic uses the same page paths under `/ar/`:
+
+| Source | Feeds |
+| --- | --- |
+| `public/index.html` | English homepage and shared English header, footer, booking dialog and consent panel |
+| `public/ar/index.html` | Arabic homepage and shared Arabic header, footer, booking dialog and consent panel |
+| `scripts/build-service-pages.mjs` + `content/service-pages.ar.mjs` | The four English and four Arabic service pages under `/` and `/ar/` |
+| `content/blog-posts.mjs` + `content/blog-posts.ar.mjs` | The journal indexes and four articles per language under `/blog/` and `/ar/blog/` |
+| `scripts/build-blog.mjs` | Journal pages and the three-card homepage teasers |
+| `scripts/build-sitemap.mjs` | `/sitemap.xml` for all English and Arabic URLs |
+
+After editing any content or shared homepage markup, run:
+
+```sh
+npm run build
+npm run check
+npm run check:pages
+```
+
+`npm run build` does not change either homepage outside the `BLOG_TEASERS_START` / `BLOG_TEASERS_END` markers. Generated pages copy the corresponding language's header, footer, dialog and consent panel, so keep their structural hooks intact. Each homepage header needs one `<a data-lang-switch ...>` pointing at the other language; generated pages retarget it to the equivalent page.
+
+To add an article, add one object with the same slug and fields to both blog content modules, then run `npm run build`. The English and Arabic slug lists must match. The sitemap takes article dates from each language's `updatedAt`; bump `updated` in `scripts/build-sitemap.mjs` when the static page copy or shared header/footer changes.
+
+Language variants use separate URLs, reciprocal `hreflang` annotations and `x-default` to English. There is no IP or browser redirect: Google's guidance is to let users and search engines reach both versions, and the header switch gives visitors the choice.
 
 ## Host with Docker
 
@@ -44,6 +74,8 @@ The production website can be deployed as a static Cloudflare Pages project:
 5. Add the final custom domain when it is ready.
 
 The `public/_headers` file applies the same security headers as the local Node.js server. Booking rate limiting and validation run at the Cloudflare Worker endpoint. No persistent website disk is required.
+
+The Node server in this repo handles directory-index routes and the bilingual paths. Cloudflare Pages serves the static directory files natively. After a Cloudflare deploy, re-check the 20 sitemap URLs, slashless redirects and both language versions.
 
 Once the final domain is known, restrict the booking endpoint's allowed browser origin to that domain.
 

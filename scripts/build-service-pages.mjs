@@ -1,28 +1,46 @@
-// Generate crawlable static pages, reusing the homepage's booking and navigation components.
-// Run after changing shared homepage markup: node scripts/build-service-pages.mjs
-import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
-import { fileURLToPath } from 'node:url';
+// Generate crawlable static pages in English and Arabic, reusing each homepage's
+// booking, header and footer components. Run after changing shared homepage markup:
+// node scripts/build-service-pages.mjs
+import { writeFileSync, mkdirSync } from 'node:fs';
 import { join } from 'node:path';
+import { servicePagesAr } from '../content/service-pages.ar.mjs';
+import { blogPosts as blogPostsEn } from '../content/blog-posts.mjs';
+import { blogPosts as blogPostsAr } from '../content/blog-posts.ar.mjs';
+import {
+  alternateLinks, escapeHtml as escape, extractChrome, localPath, localUrl, locales, origin, publicDir, readHtml, switchLanguage
+} from './build-helpers.mjs';
 
-const publicDir = fileURLToPath(new URL('../public/', import.meta.url));
-const home = readFileSync(join(publicDir, 'index.html'), 'utf8');
-const origin = 'https://www.lashandlaid.com';
-const escape = text => text.replaceAll('&', '&amp;').replaceAll('"', '&quot;').replaceAll('<', '&lt;');
-const shared = pattern => {
-  const result = home.match(pattern);
+const homeByLocale = { en: readHtml('/'), ar: readHtml('/ar/') };
+const chromeByLocale = {
+  en: extractChrome(homeByLocale.en, 'en'),
+  ar: extractChrome(homeByLocale.ar, 'ar')
+};
+const sharedFrom = (source, pattern) => {
+  const result = source.match(pattern);
   if (!result) throw new Error(`Missing shared homepage component: ${pattern}`);
   return result[0];
 };
-const rootLinks = html => html.replaceAll('href="#', 'href="/#');
-const header = rootLinks(shared(/<header class="nav"[\s\S]*?<\/header>/));
-const footer = rootLinks(shared(/<footer class="footer"[\s\S]*?<\/footer>/));
-const dialog = shared(/<dialog class="booking-dialog"[\s\S]*?<\/dialog>/);
-const consent = shared(/<aside id="trackingConsent"[\s\S]*?<\/aside>/);
-const scripts = [...home.matchAll(/<script src="[^"]+"[^>]*><\/script>/g)].map(match => match[0]).join('\n');
 const request = service => `<button class="button" type="button" data-booking-open${service ? ` data-service="${escape(service)}"` : ''}>Request an appointment</button>`;
 // Keep the complete service lists in sync with the homepage's customer-approved list.
-const serviceList = category => shared(new RegExp(`<ul class="service-list" data-service-list="${category}">[\\s\\S]*?<\\/ul>`));
-const serviceMenu = category => `<section class="service-menu" aria-labelledby="all-services-title"><p class="eyebrow">Our services</p><h2 id="all-services-title">${category === 'hair' ? 'Hair services we offer' : 'Lash services we offer'}</h2>${serviceList(category)}<p class="service-list-note">For individual service pricing, timing and preparation, <a href="/contact/">contact us</a>. We will confirm the details for your chosen service.</p></section>`;
+const serviceList = (locale, category) => sharedFrom(homeByLocale[locale], new RegExp(`<ul class="service-list" data-service-list="${category}">[\\s\\S]*?<\\/ul>`));
+const localeCopy = {
+  en: {
+    home: 'Home', breadcrumb: 'Breadcrumb', eyebrow: 'Lash & Laid · New Cairo',
+    servicesEyebrow: 'Our services', hairTitle: 'Hair services we offer', lashTitle: 'Lash services we offer',
+    servicesNote: 'For individual service pricing, timing and preparation, <a href="/contact/">contact us</a>. We will confirm the details for your chosen service.',
+    relatedEyebrow: 'From the blog', relatedHeading: 'More reading before your appointment'
+  },
+  ar: {
+    home: 'الرئيسية', breadcrumb: 'مسار التنقل', eyebrow: 'Lash & Laid · القاهرة الجديدة',
+    servicesEyebrow: 'خدماتنا', hairTitle: 'خدمات الشعر اللي بنقدمها', lashTitle: 'خدمات الرموش اللي بنقدمها',
+    servicesNote: 'لمعرفة سعر كل خدمة ومدة الموعد والتجهيزات، <a href="/ar/contact/">كلمينا</a>. هنأكدلك التفاصيل الخاصة بالخدمة اللي اخترتيها.',
+    relatedEyebrow: 'من المدونة', relatedHeading: 'اقري كمان قبل موعدك'
+  }
+};
+const serviceMenu = (locale, category) => {
+  const labels = localeCopy[locale];
+  return `<section class="service-menu" aria-labelledby="all-services-title"><p class="eyebrow">${labels.servicesEyebrow}</p><h2 id="all-services-title">${category === 'hair' ? labels.hairTitle : labels.lashTitle}</h2>${serviceList(locale, category)}<p class="service-list-note">${labels.servicesNote}</p></section>`;
+};
 
 const pages = [
   {
@@ -74,25 +92,54 @@ const hairGuideOriginal = `<section class="hair-guide" id="frontal-or-closure" a
 // The website cover omits the social/contact footer; source artwork remains untouched.
 const hairGuide = hairGuideOriginal.replaceAll('slide-1.png', 'slide-1-clean.png').replace('full-size original', 'full-size image');
 
-for (const page of pages) {
-  const url = `${origin}/${page.slug}/`;
+const relatedSlugs = {
+  'hair-services': ['frontal-or-closure-new-cairo', 'frontal-installation-what-to-expect', 'wig-care-customization-or-styling'],
+  'lash-extensions': ['lash-extensions-new-cairo-what-to-expect']
+};
+
+function relatedGuides(locale, slug) {
+  const slugs = relatedSlugs[slug];
+  if (!slugs) return '';
+  const labels = localeCopy[locale];
+  const posts = locale === 'ar' ? blogPostsAr : blogPostsEn;
+  const items = slugs.map(postSlug => posts.find(post => post.slug === postSlug)).filter(Boolean);
+  if (!items.length) return '';
+  return `<section class="related-guides" aria-labelledby="related-guides-title"><p class="eyebrow">${labels.relatedEyebrow}</p><h2 id="related-guides-title">${labels.relatedHeading}</h2><ul>${items.map(post => `<li><a href="${localPath(locale, `/blog/${post.slug}/`)}">${escape(post.title)}</a></li>`).join('')}</ul></section>`;
+}
+
+const allPages = [
+  ...pages.map(page => ({ locale: 'en', page })),
+  ...servicePagesAr.map(page => ({ locale: 'ar', page }))
+];
+
+for (const { locale, page } of allPages) {
+  const language = locales[locale];
+  const labels = localeCopy[locale];
+  const route = `/${page.slug}/`;
+  const url = localUrl(locale, route);
+  const chrome = chromeByLocale[locale];
+  const header = switchLanguage(chrome.header, locale, route);
+  const footer = chrome.footer;
   const schema = { '@context': 'https://schema.org', '@graph': [
-    { '@type': page.slug === 'contact' ? 'ContactPage' : 'WebPage', '@id': `${url}#webpage`, url, name: page.title, description: page.description, inLanguage: 'en', isPartOf: {'@id': `${origin}/#website`}, about: {'@id': `${origin}/#business`}, breadcrumb: {'@id': `${url}#breadcrumb`} },
-    { '@type': 'BreadcrumbList', '@id': `${url}#breadcrumb`, itemListElement: [ {'@type': 'ListItem', position: 1, name: 'Home', item: `${origin}/`}, {'@type': 'ListItem', position: 2, name: page.name, item: url} ] }
+    { '@type': page.slug === 'contact' ? 'ContactPage' : 'WebPage', '@id': `${url}#webpage`, url, name: page.title, description: page.description, inLanguage: language.htmlLang, isPartOf: {'@id': `${origin}/#website`}, about: {'@id': `${origin}/#business`}, breadcrumb: {'@id': `${url}#breadcrumb`} },
+    { '@type': 'BreadcrumbList', '@id': `${url}#breadcrumb`, itemListElement: [ {'@type': 'ListItem', position: 1, name: labels.home, item: localUrl(locale, '/')}, {'@type': 'ListItem', position: 2, name: page.name, item: url} ] }
   ] };
   const html = `<!doctype html>
 <!-- Generated by scripts/build-service-pages.mjs. Edit that file or shared homepage components. -->
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<html lang="${language.htmlLang}"${locale === 'ar' ? ' dir="rtl"' : ''}><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${escape(page.title)}</title><meta name="description" content="${escape(page.description)}"><meta name="robots" content="index, follow, max-image-preview:large"><meta name="theme-color" content="#450c2e">
-<link rel="canonical" href="${url}"><link rel="icon" type="image/svg+xml" href="/assets/lash-laid-icon-plum.svg"><link rel="stylesheet" href="/styles.css"><link rel="stylesheet" href="/service-pages.css">
-<meta property="og:type" content="website"><meta property="og:site_name" content="Lash &amp; Laid"><meta property="og:title" content="${escape(page.title)}"><meta property="og:description" content="${escape(page.description)}"><meta property="og:url" content="${url}"><meta property="og:image" content="${origin}/assets/${page.image || 'lash-laid-hero.webp'}"><meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="${url}">
+${alternateLinks(route)}
+<link rel="icon" type="image/svg+xml" href="/assets/lash-laid-icon-plum.svg"><link rel="stylesheet" href="/styles.css"><link rel="stylesheet" href="/service-pages.css">${locale === 'ar' ? '<link rel="stylesheet" href="/rtl.css">' : ''}
+<meta property="og:type" content="website"><meta property="og:site_name" content="Lash &amp; Laid"><meta property="og:title" content="${escape(page.title)}"><meta property="og:description" content="${escape(page.description)}"><meta property="og:url" content="${url}"><meta property="og:image" content="${origin}/assets/${page.image || 'lash-laid-hero.webp'}"><meta property="og:locale" content="${language.ogLocale}"><meta property="og:locale:alternate" content="${language.alternateOgLocale}"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="${escape(page.title)}"><meta name="twitter:description" content="${escape(page.description)}"><meta name="twitter:image" content="${origin}/assets/${page.image || 'lash-laid-hero.webp'}">
 <script type="application/ld+json">${JSON.stringify(schema)}</script>
-${scripts}</head><body><a class="skip-link" href="#main">Skip to content</a><div class="site" id="top">${header}
-<main class="detail-page" id="main"><nav class="breadcrumbs" aria-label="Breadcrumb"><a href="/">Home</a><span aria-hidden="true">/</span><span aria-current="page">${page.name}</span></nav>
-<section class="detail-hero${page.image ? ' detail-hero-with-image' : ''}"><div><p class="eyebrow">Lash &amp; Laid · New Cairo</p><h1>${page.name}</h1><p>${page.intro}</p></div>${page.image ? `<img src="/assets/${page.image}" alt="${page.alt}" width="788" height="1400" fetchpriority="high">` : ''}</section>
-${page.slug === 'hair-services' ? serviceMenu('hair') : page.slug === 'lash-extensions' ? serviceMenu('lashes') : ''}
-${page.content}${page.slug === 'hair-services' ? hairGuide : ''}</main>${footer}</div>${dialog}${consent}</body></html>\n`;
-  mkdirSync(join(publicDir, page.slug), { recursive: true });
-  writeFileSync(join(publicDir, page.slug, 'index.html'), html);
+${chrome.scripts}</head><body><a class="skip-link" href="#main">${locale === 'ar' ? 'روحي للمحتوى' : 'Skip to content'}</a><div class="site" id="top">${header}
+<main class="detail-page" id="main"><nav class="breadcrumbs" aria-label="${labels.breadcrumb}"><a href="${localPath(locale, '/')}">${labels.home}</a><span aria-hidden="true">/</span><span aria-current="page">${escape(page.name)}</span></nav>
+<section class="detail-hero${page.image ? ' detail-hero-with-image' : ''}"><div><p class="eyebrow">${escape(labels.eyebrow)}</p><h1>${escape(page.name)}</h1><p>${page.intro}</p></div>${page.image ? `<img src="/assets/${page.image}" alt="${escape(page.alt || '')}" width="787" height="1400" fetchpriority="high">` : ''}</section>
+${page.slug === 'hair-services' ? serviceMenu(locale, 'hair') : page.slug === 'lash-extensions' ? serviceMenu(locale, 'lashes') : ''}
+${page.content}${locale === 'en' && page.slug === 'hair-services' ? hairGuide : ''}${relatedGuides(locale, page.slug)}</main>${footer}</div>${chrome.dialog}${chrome.consent}</body></html>\n`;
+  const targetDir = join(publicDir, ...(locale === 'ar' ? ['ar'] : []), page.slug);
+  mkdirSync(targetDir, { recursive: true });
+  writeFileSync(join(targetDir, 'index.html'), html);
 }
-console.log(`Built ${pages.length} static pages using the shared booking form.`);
+console.log(`Built ${allPages.length} static pages (${pages.length} English, ${servicePagesAr.length} Arabic).`);

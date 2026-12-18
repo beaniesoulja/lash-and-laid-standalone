@@ -1,0 +1,24 @@
+/* Arabic (Egyptian) typography and right-to-left layout adjustments. Loaded after styles.css and service-pages.css. */
+html[lang="ar"]{--body:"SF Arabic","Geeza Pro","Noto Sans Arabic","Segoe UI",Tahoma,Arial,sans-serif;--display:"Geeza Pro","SF Arabic","Noto Naskh Arabic",Georgia,"Times New Roman",serif}
+html[lang="ar"] *{letter-spacing:0!important}
+html[lang="ar"] h1,html[lang="ar"] h2,html[lang="ar"] h3{line-height:1.22}
+html[lang="ar"] .text-link .icon-arrow{transform:scaleX(-1)}
+html[lang="ar"] .skip-link{left:auto;right:1rem}
+html[lang="ar"] .nav-menu{right:auto;left:0}
+html[lang="ar"] .hero-image-detail{right:auto;left:0}
+html[lang="ar"] .orbit{left:auto;right:0}
+html[lang="ar"] .marquee>div{padding-left:0;padding-right:2vw;animation-name:brand-drift-rtl}
+html[lang="ar"] .statement-aside{border-left:0;border-right:1px solid rgba(69,12,46,.2);padding-left:0;padding-right:34px}
+html[lang="ar"] .footer>img{object-position:right}
+html[lang="ar"] .footer>div a:last-child{margin-left:0;margin-right:auto}
+html[lang="ar"] .mobile-dock a,html[lang="ar"] .mobile-dock button{border-right:0;border-left:1px solid rgba(255,255,255,.14)}
+html[lang="ar"] .whatsapp-float{right:auto;left:24px}
+html[lang="ar"] .booking-field select{padding-right:16px;padding-left:44px;background-position:left 16px center}
+html[lang="ar"] .booking-field input[name=fullName],html[lang="ar"] .booking-field input[name=phone],html[lang="ar"] .booking-field input[name=email]{padding-left:16px;padding-right:46px;background-position:right 16px center}
+html[lang="ar"] .booking-privacy{border-left:0;border-right:3px solid var(--lilac)}
+html[lang="ar"] .service-details li{padding-left:0;padding-right:13px}
+html[lang="ar"] .service-details li::before{left:auto;right:0}
+html[lang="ar"] .request-steps{padding-left:0;padding-right:24px}
+@keyframes brand-drift-rtl{from{transform:translateX(0)}to{transform:translateX(4%)}}
+@media(max-width:990px){html[lang="ar"] .nav-menu{left:16px}}
+@media(max-width:640px){html[lang="ar"] .whatsapp-float{left:14px;right:auto}}
