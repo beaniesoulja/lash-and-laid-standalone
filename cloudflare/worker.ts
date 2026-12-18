@@ -173,6 +173,7 @@ export default { async fetch(request: Request, env: any, ctx: any) {
     const preferredDate = textValue(form, "date", 10);
     const sourceValue = textValue(form, "source", 20);
     const source = sourceValue === "shopify" ? "shopify" : "standalone";
+    const language = textValue(form, "language", 8).toLowerCase().startsWith("ar") ? "ar" : "en";
     const campaignSource = campaignValue(form, "utm_source");
     const campaignMedium = campaignValue(form, "utm_medium");
     const campaignName = campaignValue(form, "utm_campaign");
@@ -240,6 +241,7 @@ export default { async fetch(request: Request, env: any, ctx: any) {
       photos: photoLinks,
       recordId: booking.id,
       source,
+      language,
       campaignSource,
       campaignMedium,
       campaignName,
@@ -260,6 +262,7 @@ export default { async fetch(request: Request, env: any, ctx: any) {
       service,
       requestedDate: preferredDate,
       source,
+      language,
       campaignSource,
       campaignMedium,
       campaignName,

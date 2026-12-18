@@ -66,6 +66,32 @@ test('booking, image metadata, private link and both notification channels work 
  assert.equal((await servePhoto(new Request(link),f.env)).headers.get('cache-control'),'private, no-store');
  } finally {globalThis.fetch=old;}
 });
+test('Arabic booking language reaches both staff notification payloads and never the public response',async()=>{
+ const f=fixture(),sent=[];const old=globalThis.fetch;
+ globalThis.fetch=async(url,options)=>{sent.push({url,body:JSON.parse(options.body)});return Response.json({ok:true});};
+ try {
+   const response=await worker.fetch(request({language:'ar'}),f.env,f.ctx);
+   assert.equal(response.status,201);const body=await response.json();
+   assert.deepEqual(Object.keys(body).sort(),['bookingReference','ok']);
+   await Promise.all(f.pending);
+   const emailReceiver=sent.find(s=>s.url==='https://example.test/receiver').body;
+   assert.equal(emailReceiver.language,'ar');
+   assert.match(f.sql.prepare('SELECT payload FROM booking_notifications').get().payload,/"language":"ar"/);
+   const telegramTexts=sent.filter(s=>s.url.includes('/sendMessage')).map(s=>s.body.text);
+   assert.equal(telegramTexts.length,1);
+   assert.ok(telegramTexts[0].includes('Customer language: Arabic'));
+ } finally {globalThis.fetch=old;}
+});
+test('missing or unknown language falls back to English for notification language',async()=>{
+ const f=fixture(),sent=[];const old=globalThis.fetch;
+ globalThis.fetch=async(url,options)=>{sent.push({url,body:JSON.parse(options.body)});return Response.json({ok:true});};
+ try {
+   const response=await worker.fetch(request({language:'fr'}),f.env,f.ctx);
+   assert.equal(response.status,201);
+   await Promise.all(f.pending);
+   assert.equal(sent.find(s=>s.url==='https://example.test/receiver').body.language,'en');
+ } finally {globalThis.fetch=old;}
+});
 test('concurrent submissions have unique references and forwarded headers cannot bypass limits',async()=>{
  const f=fixture(),old=globalThis.fetch;globalThis.fetch=async()=>Response.json({ok:true});
  try {

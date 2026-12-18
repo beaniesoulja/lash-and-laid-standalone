@@ -9,7 +9,15 @@ const strings = isArabic ? {
   genericError: 'مقدرناش نأكد طلبك. كلمينا قبل ما تحاولي تاني.',
   uncertainError: 'مقدرناش نتأكد إن طلبك اتحفظ ولا لأ. كلمينا قبل ما تبعتي تاني.',
   warningPhoto: 'طلبك اتحفظ، بس فيه مشكلة في رفع الصور الاختيارية. ابعتيلنا صور الإلهام على طول.',
-  dateLocale: 'ar-EG'
+  chooseDate: 'اختاري تاريخ الموعد.',
+  datePlaceholder: 'اختاري التاريخ',
+  dateOpen: 'افتحي التقويم',
+  previousMonth: 'الشهر السابق',
+  nextMonth: 'الشهر التالي',
+  calendarLabel: 'اختاري تاريخ الموعد',
+  weekdays: ['السبت', 'الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة'],
+  weekStartsOn: 6,
+  dateLocale: 'ar-EG-u-nu-latn'
 } : {
   menuOpen: 'Open menu',
   menuClose: 'Close menu',
@@ -20,6 +28,14 @@ const strings = isArabic ? {
   genericError: 'We could not confirm your request. Please contact us before trying again.',
   uncertainError: 'We could not confirm whether your request was saved. Please contact us before submitting again.',
   warningPhoto: 'Your request was saved, but an optional photo upload needs attention. Please send any inspiration photos directly to us.',
+  chooseDate: 'Please choose an appointment date.',
+  datePlaceholder: 'Choose a date',
+  dateOpen: 'Open calendar',
+  previousMonth: 'Previous month',
+  nextMonth: 'Next month',
+  calendarLabel: 'Choose appointment date',
+  weekdays: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'],
+  weekStartsOn: 0,
   dateLocale: 'en-EG'
 };
 const serverErrorTextAr = {
@@ -37,6 +53,14 @@ const serverErrorTextAr = {
 const bookingDialog = document.querySelector('#bookingDialog');
 const bookingForm = document.querySelector('#bookingForm');
 const bookingDate = bookingForm?.elements.date;
+const bookingDateDisplay = bookingForm?.querySelector('#bookingDateDisplay');
+const bookingDateToggle = bookingDialog?.querySelector('[data-date-toggle]');
+const bookingCalendar = bookingDialog?.querySelector('#bookingCalendar');
+const bookingCalendarTitle = bookingCalendar?.querySelector('[data-calendar-title]');
+const bookingCalendarWeekdays = bookingCalendar?.querySelector('[data-calendar-weekdays]');
+const bookingCalendarGrid = bookingCalendar?.querySelector('[data-calendar-grid]');
+const bookingCalendarPrev = bookingCalendar?.querySelector('[data-calendar-prev]');
+const bookingCalendarNext = bookingCalendar?.querySelector('[data-calendar-next]');
 const bookingStatus = bookingDialog?.querySelector('[data-booking-status]');
 const bookingSuccess = bookingDialog?.querySelector('[data-booking-success]');
 const bookingReference = bookingDialog?.querySelector('[data-booking-reference]');
@@ -47,6 +71,9 @@ const navMenu = document.querySelector('#navMenu');
 let bookingTrigger = null;
 let bookingScrollY = 0;
 let bookingPending = false;
+let bookingDateBounds = null;
+let calendarView = null;
+let calendarOpen = false;
 
 const campaignFields = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term'];
 const campaignParams = new URLSearchParams(window.location.search);
@@ -98,19 +125,208 @@ function parseLocalDate(value) {
   return new Date(year, month - 1, day);
 }
 
+function isoDateValue(date) {
+  const pad = number => String(number).padStart(2, '0');
+  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
+}
+
+function formatBookingDate(date) {
+  return new Intl.DateTimeFormat(strings.dateLocale, {
+    weekday: 'long', day: 'numeric', month: 'long', year: 'numeric'
+  }).format(date);
+}
+
+function formatCalendarMonth(year, month) {
+  return new Intl.DateTimeFormat(strings.dateLocale, { month: 'long', year: 'numeric' }).format(new Date(year, month, 1));
+}
+
 function prepareBookingCalendar() {
   if (!bookingDate) return;
   const today = localDateValue(new Date());
   const finalDay = new Date(`${today}T00:00:00Z`);
   finalDay.setUTCDate(finalDay.getUTCDate() + Number(bookingDialog?.dataset.bookingWindow || 90));
-  bookingDate.min = today;
-  bookingDate.max = finalDay.toISOString().slice(0, 10);
+  bookingDateBounds = { min: today, max: finalDay.toISOString().slice(0, 10) };
+  if (bookingDate.value && (bookingDate.value < bookingDateBounds.min || bookingDate.value > bookingDateBounds.max)) {
+    bookingDate.value = '';
+    if (bookingDateDisplay) bookingDateDisplay.value = '';
+  }
+}
+
+function setCalendarTabStop(isoValue) {
+  bookingCalendarGrid?.querySelectorAll('.booking-calendar-day').forEach(button => {
+    button.tabIndex = button.dataset.date === isoValue ? 0 : -1;
+  });
+}
+
+function renderCalendar() {
+  if (!bookingCalendar || !bookingCalendarGrid || !bookingCalendarTitle || !calendarView) return;
+  const { year, month } = calendarView;
+  const bounds = bookingDateBounds || { min: '', max: '' };
+  const today = localDateValue(new Date());
+  bookingCalendarTitle.textContent = formatCalendarMonth(year, month);
+  bookingCalendarGrid.replaceChildren();
+
+  const firstWeekday = new Date(year, month, 1).getDay();
+  const offset = (firstWeekday - strings.weekStartsOn + 7) % 7;
+  const daysInMonth = new Date(year, month + 1, 0).getDate();
+  for (let index = 0; index < offset; index += 1) {
+    const blank = document.createElement('span');
+    blank.className = 'booking-calendar-blank';
+    blank.setAttribute('aria-hidden', 'true');
+    bookingCalendarGrid.append(blank);
+  }
+
+  const selected = bookingDate?.value || '';
+  const monthPrefix = `${year}-${String(month + 1).padStart(2, '0')}-`;
+  let focusValue = '';
+  let firstAvailable = '';
+  for (let day = 1; day <= daysInMonth; day += 1) {
+    const date = new Date(year, month, day);
+    const value = isoDateValue(date);
+    const disabled = (bounds.min && value < bounds.min) || (bounds.max && value > bounds.max);
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'booking-calendar-day';
+    button.dataset.date = value;
+    button.textContent = String(day);
+    button.setAttribute('aria-label', formatBookingDate(date));
+    button.setAttribute('aria-pressed', String(value === selected));
+    if (value === today) button.setAttribute('aria-current', 'date');
+    button.disabled = disabled;
+    button.tabIndex = -1;
+    if (!disabled && !firstAvailable) firstAvailable = value;
+    button.addEventListener('click', () => selectCalendarDate(value));
+    bookingCalendarGrid.append(button);
+  }
+  if (selected.startsWith(monthPrefix) && selected >= bounds.min && selected <= bounds.max) focusValue = selected;
+  else if (today.startsWith(monthPrefix) && today >= bounds.min && today <= bounds.max) focusValue = today;
+  else focusValue = firstAvailable;
+  setCalendarTabStop(focusValue);
+
+  const currentMonth = year * 12 + month;
+  const minMonth = bounds.min ? Number(bounds.min.slice(0, 4)) * 12 + Number(bounds.min.slice(5, 7)) - 1 : -Infinity;
+  const maxMonth = bounds.max ? Number(bounds.max.slice(0, 4)) * 12 + Number(bounds.max.slice(5, 7)) - 1 : Infinity;
+  if (bookingCalendarPrev) bookingCalendarPrev.disabled = currentMonth <= minMonth;
+  if (bookingCalendarNext) bookingCalendarNext.disabled = currentMonth >= maxMonth;
+}
+
+function openCalendar() {
+  if (!bookingDate || !bookingDateDisplay || !bookingCalendar || !bookingCalendarGrid) return;
+  if (!bookingDateBounds) prepareBookingCalendar();
+  const bounds = bookingDateBounds || { min: '', max: '' };
+  const selected = bookingDate.value && bookingDate.value >= bounds.min && bookingDate.value <= bounds.max ? bookingDate.value : '';
+  const base = parseLocalDate(selected || bounds.min || localDateValue(new Date()));
+  calendarView = { year: base.getFullYear(), month: base.getMonth() };
+  renderCalendar();
+  bookingCalendar.hidden = false;
+  calendarOpen = true;
+  bookingDateDisplay.setAttribute('aria-expanded', 'true');
+  bookingDateToggle?.setAttribute('aria-expanded', 'true');
+  const target = bookingCalendarGrid.querySelector('.booking-calendar-day[tabindex="0"]') || bookingCalendarGrid.querySelector('.booking-calendar-day:not(:disabled)');
+  target?.focus();
+  bookingCalendar.scrollIntoView({ block: 'nearest' });
+}
+
+function closeCalendar(returnFocus = false) {
+  if (!bookingCalendar || !calendarOpen) return;
+  bookingCalendar.hidden = true;
+  calendarOpen = false;
+  bookingDateDisplay?.setAttribute('aria-expanded', 'false');
+  bookingDateToggle?.setAttribute('aria-expanded', 'false');
+  if (returnFocus) bookingDateDisplay?.focus();
+}
+
+function selectCalendarDate(value) {
+  if (!bookingDate || !bookingDateDisplay) return;
+  bookingDate.value = value;
+  bookingDateDisplay.value = formatBookingDate(parseLocalDate(value));
+  bookingDateDisplay.setCustomValidity('');
+  closeCalendar(true);
+}
+
+function shiftCalendarMonth(delta) {
+  if (!calendarView) return;
+  const next = new Date(calendarView.year, calendarView.month + delta, 1);
+  const bounds = bookingDateBounds || { min: '', max: '' };
+  if (bounds.min && next < parseLocalDate(bounds.min.slice(0, 8) + '01')) return;
+  if (bounds.max && next > parseLocalDate(bounds.max.slice(0, 8) + '01')) return;
+  calendarView = { year: next.getFullYear(), month: next.getMonth() };
+  renderCalendar();
+  const target = bookingCalendarGrid?.querySelector('.booking-calendar-day[tabindex="0"]') || bookingCalendarGrid?.querySelector('.booking-calendar-day:not(:disabled)');
+  target?.focus();
+}
+
+function initBookingDatePicker() {
+  if (!bookingCalendar || !bookingCalendarGrid || !bookingDateDisplay || !bookingDateToggle) return;
+  if (bookingCalendarWeekdays) {
+    bookingCalendarWeekdays.replaceChildren(...strings.weekdays.map(day => {
+      const item = document.createElement('span');
+      item.textContent = day;
+      return item;
+    }));
+  }
+  if (bookingCalendarPrev) {
+    bookingCalendarPrev.textContent = isArabic ? '›' : '‹';
+    bookingCalendarPrev.setAttribute('aria-label', strings.previousMonth);
+  }
+  if (bookingCalendarNext) {
+    bookingCalendarNext.textContent = isArabic ? '‹' : '›';
+    bookingCalendarNext.setAttribute('aria-label', strings.nextMonth);
+  }
+  bookingCalendar.setAttribute('aria-label', strings.calendarLabel);
+  bookingDateDisplay.placeholder = strings.datePlaceholder;
+  bookingDateToggle.setAttribute('aria-label', strings.dateOpen);
+  bookingDateDisplay.addEventListener('invalid', () => {
+    if (!bookingDate?.value) bookingDateDisplay.setCustomValidity(strings.chooseDate);
+  });
+  bookingDateDisplay.addEventListener('beforeinput', event => event.preventDefault());
+  bookingDateDisplay.addEventListener('click', () => openCalendar());
+  bookingDateDisplay.addEventListener('keydown', event => {
+    if (event.key === 'Enter' || event.key === ' ' || event.key === 'ArrowDown') {
+      event.preventDefault();
+      openCalendar();
+    }
+  });
+  bookingDateToggle.addEventListener('click', () => {
+    if (calendarOpen) closeCalendar(true);
+    else openCalendar();
+  });
+  bookingCalendarPrev?.addEventListener('click', () => shiftCalendarMonth(-1));
+  bookingCalendarNext?.addEventListener('click', () => shiftCalendarMonth(1));
+  bookingCalendar.addEventListener('keydown', event => {
+    if (event.key === 'Escape') {
+      event.preventDefault();
+      event.stopPropagation();
+      closeCalendar(true);
+      return;
+    }
+    const dayButton = event.target.closest?.('.booking-calendar-day');
+    const deltas = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -7, ArrowDown: 7 };
+    if (!dayButton || dayButton.disabled || !(event.key in deltas)) return;
+    event.preventDefault();
+    const delta = isArabic ? -deltas[event.key] : deltas[event.key];
+    const nextDate = parseLocalDate(dayButton.dataset.date);
+    nextDate.setDate(nextDate.getDate() + delta);
+    const nextValue = isoDateValue(nextDate);
+    const bounds = bookingDateBounds || { min: '', max: '' };
+    if ((bounds.min && nextValue < bounds.min) || (bounds.max && nextValue > bounds.max)) return;
+    if (nextDate.getMonth() !== calendarView.month || nextDate.getFullYear() !== calendarView.year) {
+      calendarView = { year: nextDate.getFullYear(), month: nextDate.getMonth() };
+      renderCalendar();
+    }
+    setCalendarTabStop(nextValue);
+    bookingCalendarGrid.querySelector(`[data-date="${nextValue}"]`)?.focus();
+  });
+  document.addEventListener('click', event => {
+    if (calendarOpen && !event.target.closest('[data-date-picker]')) closeCalendar();
+  });
 }
 
 function resetBookingView() {
   bookingForm.hidden = false;
   bookingSuccess.hidden = true;
   bookingStatus.textContent = '';
+  bookingDateDisplay?.setCustomValidity('');
   const submitButton = bookingForm.querySelector('[type="submit"]');
   submitButton.disabled = false;
   submitButton.classList.remove('is-loading');
@@ -157,6 +373,7 @@ bookingDialog?.addEventListener('close', () => {
   document.body.style.top = '';
   window.scrollTo({ top: bookingScrollY, behavior: 'instant' });
   document.documentElement.classList.remove('booking-open');
+  closeCalendar();
   if (!bookingPending) {
     bookingForm.reset();
     resetBookingView();
@@ -167,11 +384,18 @@ bookingDialog?.addEventListener('close', () => {
 bookingForm?.addEventListener('submit', async event => {
   event.preventDefault();
   if (bookingPending) return;
+  closeCalendar();
+  if (bookingDate && bookingDateDisplay) {
+    const bounds = bookingDateBounds || { min: '', max: '' };
+    const invalid = !bookingDate.value || (bounds.min && bookingDate.value < bounds.min) || (bounds.max && bookingDate.value > bounds.max);
+    bookingDateDisplay.setCustomValidity(invalid ? strings.chooseDate : '');
+  }
   if (!bookingForm.reportValidity()) {
     bookingStatus.textContent = strings.required;
     return;
   }
   const values = new FormData(bookingForm);
+  values.set('language', isArabic ? 'ar' : 'en');
   for (const field of campaignFields) {
     if (campaign[field]) values.set(field, campaign[field]);
   }
@@ -268,4 +492,5 @@ document.addEventListener('click', event => {
   trackBooking('whatsapp_click', { placement: link.hasAttribute('data-booking-whatsapp') ? 'booking_saved' : 'site_contact' });
 });
 
+initBookingDatePicker();
 prepareBookingCalendar();

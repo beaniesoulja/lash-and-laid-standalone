@@ -44,3 +44,28 @@ body.booking-open{position:fixed;left:0;right:0;width:100%;overflow:hidden}
 .booking-dialog{overscroll-behavior:contain;overflow-x:hidden;scroll-behavior:auto;scrollbar-gutter:stable}
 @media(max-width:640px){.booking-dialog[open]{animation:none;transform:none}.booking-dialog{scrollbar-gutter:auto}}
 @media(max-width:640px){.mobile-dock{grid-template-columns:repeat(4,minmax(0,1fr))}.mobile-dock a,.mobile-dock button{letter-spacing:.03em}.contact-actions{flex-direction:column;align-items:stretch}.booking-telegram-button{width:100%;justify-content:center;margin:8px 0}}
+
+/* Localized booking calendar */
+.booking-date-field{position:relative}
+.booking-date-control{position:relative}
+.booking-field input.booking-date-display{padding-right:50px;cursor:pointer}
+.booking-date-button{position:absolute;right:7px;top:50%;transform:translateY(-50%);display:grid;place-items:center;width:40px;height:40px;padding:0;border:0;border-radius:50%;background:transparent;color:var(--plum);cursor:pointer}
+.booking-date-button:hover{background:rgba(203,177,237,.36)}
+.booking-date-button:focus-visible{outline:3px solid var(--lilac);outline-offset:2px}
+.booking-date-button svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.booking-calendar{position:absolute;z-index:20;left:0;right:0;top:calc(100% + 8px);padding:14px;border:1px solid rgba(69,12,46,.2);border-radius:16px;background:var(--white);color:var(--plum);box-shadow:0 18px 44px rgba(24,4,16,.22)}
+.booking-calendar[hidden]{display:none}
+.booking-calendar-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
+.booking-calendar-title{font-size:.95rem;font-weight:800}
+.booking-calendar-nav{display:grid;place-items:center;width:36px;height:36px;padding:0;border:1px solid rgba(69,12,46,.22);border-radius:50%;background:transparent;color:var(--plum);font-size:1.2rem;line-height:1;cursor:pointer}
+.booking-calendar-nav:hover:not(:disabled){background:rgba(203,177,237,.42)}
+.booking-calendar-nav:disabled{opacity:.3;cursor:not-allowed}
+.booking-calendar-weekdays,.booking-calendar-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px}
+.booking-calendar-weekdays span{padding:4px 0;text-align:center;font-size:.64rem;font-weight:800;letter-spacing:.03em;color:rgba(69,12,46,.6);white-space:nowrap}
+.booking-calendar-day{min-height:38px;padding:0;border:0;border-radius:999px;background:transparent;color:var(--plum);font-size:.83rem;font-weight:700;cursor:pointer}
+.booking-calendar-day:hover:not(:disabled){background:rgba(203,177,237,.48)}
+.booking-calendar-day:focus-visible{outline:3px solid var(--lilac);outline-offset:-1px}
+.booking-calendar-day:disabled{opacity:.25;cursor:not-allowed}
+.booking-calendar-day[aria-pressed=true]{background:var(--plum);color:var(--white)}
+.booking-calendar-blank{min-height:38px}
+@media(max-width:640px){.booking-calendar{padding:10px}.booking-calendar-day,.booking-calendar-blank{min-height:42px}.booking-calendar-weekdays span{font-size:.6rem}}

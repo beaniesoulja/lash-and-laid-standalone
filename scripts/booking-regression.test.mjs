@@ -21,7 +21,7 @@ function receiver(payload) {
       assert.equal(url, 'https://api.resend.com/emails');
       assert.equal(options.headers.Authorization, 'Bearer test-secret');
       const message = JSON.parse(options.payload);
-      emails.push({ to: message.to[0], body: message.text, htmlBody: message.html });
+      emails.push({ to: message.to[0], subject: message.subject, body: message.text, htmlBody: message.html });
       return { getResponseCode: () => 200 };
     } },
     Utilities: { formatDate: date => date.toISOString() },
@@ -48,8 +48,42 @@ test('ordinary customer details and email stay intact outside spreadsheet encodi
   assert.equal(row[3], "'+201012345678");
   assert.equal(emails.length, 2);
   assert.equal(emails[1].to, 'test@example.test');
+  assert.equal(emails[1].subject, 'We received your Lash & Laid booking request: LL-TEST');
+  for (const value of ['Name: Test Customer', 'Service: Lash artistry', 'WhatsApp: +20 101 234 5678', 'Email: test@example.test', 'Reference: LL-TEST']) {
+    assert.ok(emails[1].body.includes(value), `English customer email includes ${value}`);
+  }
   assert.match(emails[0].body, /\+201012345678/);
   assert.doesNotMatch(emails[0].body, /'\+201012345678/);
+});
+test('Arabic submissions send the customer an RTL Egyptian Arabic email with every entered detail', () => {
+  const { emails, response } = receiver({ language: 'ar' });
+  assert.equal(response.ok, true);
+  assert.equal(emails.length, 2);
+  assert.equal(emails[0].subject, 'New Lash & Laid booking request: LL-TEST');
+  assert.match(emails[0].body, /Language: Arabic/);
+  assert.equal(emails[1].subject, 'استلمنا طلب حجزك في Lash & Laid: LL-TEST');
+  assert.match(emails[1].htmlBody, /<html lang="ar" dir="rtl">/);
+  assert.match(emails[1].htmlBody, /<body dir="rtl"/);
+  assert.ok(emails[1].htmlBody.includes('الخدمة') && emails[1].htmlBody.includes('فن الرموش'));
+  assert.ok(emails[1].htmlBody.includes('التاريخ اللي يناسبك') && emails[1].htmlBody.includes('الخميس، 15 أكتوبر 2026'));
+  assert.ok(emails[1].htmlBody.includes('رقم واتساب') && emails[1].htmlBody.includes('+20 101 234 5678'));
+  assert.ok(emails[1].htmlBody.includes('البريد الإلكتروني') && emails[1].htmlBody.includes('test@example.test'));
+  assert.match(emails[1].htmlBody, /dir="ltr"[^>]*>\+20 101 234 5678</);
+  assert.match(emails[1].htmlBody, /dir="ltr"[^>]*>LL-TEST</);
+  for (const value of ['الاسم: Test Customer', 'الخدمة: فن الرموش', 'التاريخ اللي يناسبك: الخميس، 15 أكتوبر 2026', 'رقم واتساب: \u2066+20 101 234 5678\u2069', 'رقم الحجز: \u2066LL-TEST\u2069']) {
+    assert.ok(emails[1].body.includes(value), `Arabic customer email includes ${value}`);
+  }
+  assert.ok(emails[1].body.includes('موعدك لسه مش مؤكد.'));
+  assert.ok(!emails[1].body.includes('Preferred date:'));
+});
+test('customer email defaults to English and renders the known Arabic service labels consistently', () => {
+  const { emails: english } = receiver();
+  assert.match(english[1].htmlBody, /<html lang="en" dir="ltr">/);
+  assert.ok(english[1].htmlBody.includes('Lash artistry'));
+  for (const [service, label] of [['Frontal installation', 'تركيب فرونتال'], ['Wig care & customization', 'عناية وتخصيص الباروكة'], ['Styling & finishing', 'تصفيف ولمسة نهائية']]) {
+    const { emails } = receiver({ language: 'ar', service });
+    assert.ok(emails[1].htmlBody.includes(label), `Arabic email translates ${service}`);
+  }
 });
 test('receiver rejects missing authentication before writing or emailing', () => {
   const { row, emails, response } = receiver({ secret: 'wrong' });

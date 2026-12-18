@@ -13,11 +13,12 @@ The production canonical URL is `https://www.lashandlaid.com`. The apex domain a
 - Mobile-first navigation and landing animation
 - Hair, wig and lash service presentation
 - Appointment request form with international WhatsApp numbers and required email
+- Arabic-first booking calendar popup on `/ar/` pages (custom month, weekday and date labels), with the same accessible picker in English
 - Inspiration photos arranged over WhatsApp after the request
 - Secure booking storage through Cloudflare D1
 - Google Sheets and email booking notifications
 - Session-level UTM campaign capture on saved requests and opt-in GA4/Meta funnel events (IDs must be configured)
-- Branded, mobile-friendly HTML staff and optional customer emails with plain-text fallbacks and one-tap WhatsApp follow-up
+- Branded, mobile-friendly HTML staff and customer emails with plain-text fallbacks and one-tap WhatsApp follow-up; customer acknowledgements are in Egyptian Arabic when the request came from an `/ar/` page
 - WhatsApp handoff containing the booking reference
 - Instagram, TikTok, Snapchat, and WhatsApp links
 - Reciprocal `hreflang` annotations, `x-default` to English, and a sitemap covering both languages
@@ -104,10 +105,10 @@ Once the final domain is known, restrict the booking endpoint's allowed browser 
 When a customer submits the form:
 
 1. The booking is validated and stored privately in Cloudflare D1.
-2. The existing Apps Script receiver adds the request to the Lash & Laid Google Sheet and sends the branded emails.
+2. The existing Apps Script receiver adds the request to the Lash & Laid Google Sheet and sends the branded emails. The Worker forwards the page language (`ar` or `en`) with the notification.
 3. A staff notification email is sent to `Lashandlaid@gmail.com`, with a private Telegram alert as well.
    The version-controlled Apps Script source is in `google-apps-script/Code.gs`; its webhook secret stays in Apps Script properties and is never committed.
-4. The customer receives a branded acknowledgement at their required email address, with their reference and an explanation that staff confirmation will follow shortly.
+4. The customer receives a branded acknowledgement at their required email address, in the language of the page they submitted from. It includes their name, service, preferred date, WhatsApp number, email, booking reference and the reminder that staff confirmation will follow. The staff email stays in English and shows the customer language.
 5. A clear confirmation screen shows the booking reference and a WhatsApp button.
 6. The customer opens WhatsApp, reviews the pre-filled message, and taps Send. Opening WhatsApp does not send the message automatically.
 

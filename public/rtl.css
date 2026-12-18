@@ -22,3 +22,5 @@ html[lang="ar"] .request-steps{padding-left:0;padding-right:24px}
 @keyframes brand-drift-rtl{from{transform:translateX(0)}to{transform:translateX(4%)}}
 @media(max-width:990px){html[lang="ar"] .nav-menu{left:16px}}
 @media(max-width:640px){html[lang="ar"] .whatsapp-float{left:14px;right:auto}}
+html[lang="ar"] .booking-field input.booking-date-display{padding-right:16px;padding-left:50px}
+html[lang="ar"] .booking-date-button{right:auto;left:7px}

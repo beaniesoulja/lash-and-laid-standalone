@@ -4,6 +4,15 @@ const CONFIG = Object.freeze({
   notifyEmail: 'Lashandlaid@gmail.com'
 });
 
+const SERVICE_LABELS_AR = Object.freeze({
+  'Frontal installation': 'تركيب فرونتال',
+  'Wig care & customization': 'عناية وتخصيص الباروكة',
+  'Lash artistry': 'فن الرموش',
+  'Styling & finishing': 'تصفيف ولمسة نهائية'
+});
+const WEEKDAYS_AR = Object.freeze(['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت']);
+const MONTHS_AR = Object.freeze(['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر']);
+
 function doGet() {
   return json_({ ok: true, service: 'Lash & Laid booking receiver' });
 }
@@ -27,6 +36,7 @@ function doPost(e) {
     const requestedDate = clean_(payload.requestedDate, 20);
     const recordId = clean_(payload.recordId, 80);
     const source = clean_(payload.source, 30) || 'Website';
+    const language = clean_(payload.language, 8).toLowerCase().indexOf('ar') === 0 ? 'ar' : 'en';
     const campaignSource = safeSheetText_(payload.campaignSource, 120);
     const campaignMedium = safeSheetText_(payload.campaignMedium, 120);
     const campaignName = safeSheetText_(payload.campaignName, 120);
@@ -87,7 +97,8 @@ function doPost(e) {
       requestedDate: requestedDate,
       submittedAt: submittedAt,
       photos: photos,
-      source: source
+      source: source,
+      language: language
     });
 
     sendTransactionalEmail_({
@@ -103,12 +114,15 @@ function doPost(e) {
         reference: reference,
         fullName: fullName,
         service: service,
-        requestedDate: requestedDate
+        requestedDate: requestedDate,
+        whatsapp: whatsapp,
+        email: email,
+        language: language
       });
       sendTransactionalEmail_({
         to: email,
         replyTo: CONFIG.notifyEmail,
-        subject: 'We received your Lash & Laid booking request: ' + reference,
+        subject: customerEmail.subject,
         body: customerEmail.plainText,
         htmlBody: customerEmail.html,
         name: 'Lash & Laid'
@@ -126,17 +140,21 @@ function doPost(e) {
 
 function buildBookingEmail_(booking) {
   const trackerUrl = 'https://docs.google.com/spreadsheets/d/' + CONFIG.spreadsheetId + '/edit';
+  const staffWhatsAppMessage = booking.language === 'ar'
+    ? 'أهلاً ' + booking.fullName + '، إحنا بنتابع طلب حجزك في Lash & Laid رقم ' + booking.reference + '.'
+    : 'Hello ' + booking.fullName + ', we are following up on your Lash & Laid booking request ' + booking.reference + '.';
   const whatsappUrl = 'https://wa.me/' + booking.whatsapp.replace(/\D/g, '') + '?text=' +
-    encodeURIComponent('Hello ' + booking.fullName + ', we are following up on your Lash & Laid booking request ' + booking.reference + '.');
+    encodeURIComponent(staffWhatsAppMessage);
   const date = formatDate_(booking.requestedDate);
   const submitted = Utilities.formatDate(new Date(booking.submittedAt), Session.getScriptTimeZone() || 'Africa/Cairo', 'd MMM yyyy, h:mm a');
+  const languageLabel = booking.language === 'ar' ? 'Arabic' : 'English';
   const photos = (booking.photos || []).map(function (url, index) {
     return '<p style="margin:8px 0;">' + emailLink_(url, 'View inspiration photo ' + (index + 1)) + '</p>';
   }).join('');
   const content = emailIntro_('STAFF NOTIFICATION', 'A new appointment request.',
     'Review the details below, then contact the client to agree on their appointment.') +
     emailSummary_('REQUEST DETAILS', [
-      ['Reference', booking.reference], ['Service', booking.service], ['Preferred date', date]
+      ['Reference', booking.reference], ['Service', booking.service], ['Preferred date', date], ['Language', languageLabel]
     ]) +
     emailSection_('Client details', '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">' +
       detailRow_('Name', booking.fullName) + detailRow_('WhatsApp', booking.whatsapp) +
@@ -151,6 +169,7 @@ function buildBookingEmail_(booking) {
     html: emailShell_('New booking request ' + booking.reference, content, 'Private booking information &middot; For Lash &amp; Laid staff only.'),
     plainText: ['NEW LASH & LAID BOOKING REQUEST', 'Reference: ' + booking.reference,
       'Name: ' + booking.fullName, 'Service: ' + booking.service, 'Preferred date: ' + date,
+      'Language: ' + languageLabel,
       'WhatsApp: ' + booking.whatsapp, 'Email: ' + (booking.email || 'Not provided'),
       'Received: ' + submitted, 'Source: ' + booking.source,
       'Contact the client to agree on the final date and time.',
@@ -159,65 +178,117 @@ function buildBookingEmail_(booking) {
 }
 
 function buildCustomerEmail_(booking) {
+  return booking.language === 'ar' ? buildCustomerEmailAr_(booking) : buildCustomerEmailEn_(booking);
+}
+
+function customerSummaryFields_(booking, language) {
+  const isArabic = language === 'ar';
+  const date = isArabic ? formatDateAr_(booking.requestedDate) : formatDate_(booking.requestedDate);
+  const service = isArabic ? (SERVICE_LABELS_AR[booking.service] || booking.service) : booking.service;
+  return [
+    [isArabic ? 'الاسم' : 'Name', booking.fullName],
+    [isArabic ? 'الخدمة' : 'Service', service],
+    [isArabic ? 'التاريخ اللي يناسبك' : 'Preferred date', date],
+    [isArabic ? 'رقم واتساب' : 'WhatsApp', formatPhoneForEmail_(booking.whatsapp), true],
+    [isArabic ? 'البريد الإلكتروني' : 'Email', booking.email || (isArabic ? 'مش متاح' : 'Not provided'), true],
+    [isArabic ? 'رقم الحجز' : 'Reference', booking.reference, true]
+  ];
+}
+
+function buildCustomerEmailEn_(booking) {
   const firstName = booking.fullName.trim().split(/\s+/)[0];
-  const date = formatDate_(booking.requestedDate);
   const whatsappUrl = 'https://wa.me/201092445224?text=' +
     encodeURIComponent('Hello Lash & Laid, I am following up on booking request ' + booking.reference + '.');
   const content = emailIntro_('YOUR BOOKING REQUEST', 'Your next look starts here.',
     'Thank you, ' + firstName + ', for choosing Lash & Laid. We have received your appointment request and look forward to welcoming you.') +
-    emailSummary_('YOUR APPOINTMENT REQUEST', [
-      ['Service', booking.service], ['Preferred date', date], ['Reference', booking.reference]
-    ]) +
+    emailSummary_('YOUR APPOINTMENT REQUEST', customerSummaryFields_(booking, 'en')) +
     emailSection_('What happens next', '<p style="margin:0 0 14px;">Our team will review availability and contact you shortly on WhatsApp to agree on a date and time that works for you.</p>' +
       '<p style="margin:0;"><strong style="color:#450c2e;">Your appointment is awaiting confirmation.</strong> We will confirm your final schedule with you personally.</p>') +
     emailSection_('Have a question or a look in mind?', '<p style="margin:0 0 22px;">Send us a message or share your inspiration photos. Include your booking reference so we can find your request.</p>' +
       emailButton_(whatsappUrl, 'Chat with Lash & Laid')) +
     '<tr><td class="email-pad" style="padding:0 40px 36px;font:15px/25px Arial,sans-serif;color:#62535c;">With care,<br><strong style="color:#450c2e;">The Lash &amp; Laid team</strong></td></tr>';
+  const fields = customerSummaryFields_(booking, 'en');
   return {
+    subject: 'We received your Lash & Laid booking request: ' + booking.reference,
     html: emailShell_('Thank you, ' + firstName + '. Your booking request ' + booking.reference + ' has been received.', content,
       'This is an automated confirmation. Replies are not monitored. Contact us on WhatsApp if you need help.'),
     plainText: ['Hi ' + firstName + ',', '', 'Thank you for choosing Lash & Laid. We have received your booking request.',
-      'Service: ' + booking.service, 'Preferred date: ' + date, 'Reference: ' + booking.reference, '',
+      ...fields.map(function (field) { return field[0] + ': ' + field[1]; }), '',
       'Our team will contact you shortly on WhatsApp to agree on the final date and time. Your appointment is awaiting confirmation.',
-      '', 'This is an automated message. Replies are not monitored. Questions or inspiration photos? Chat with us:  ' + whatsappUrl, '', 'With care,', 'The Lash & Laid team'].join('\n')
+      '', 'This is an automated message. Replies are not monitored. Questions or inspiration photos? Chat with us:  ' + whatsappUrl, '', 'With care,', 'The Lash & Laid team'].join('\n')
+  };
+}
+
+function buildCustomerEmailAr_(booking) {
+  const firstName = booking.fullName.trim().split(/\s+/)[0];
+  const whatsappUrl = 'https://wa.me/201092445224?text=' +
+    encodeURIComponent('أهلاً Lash & Laid، عايزة أتابع طلب الحجز ' + booking.reference + '.');
+  const content = emailIntro_('طلب حجزك', 'لوكك الجاي يبدأ من هنا.',
+    'شكرًا يا ' + firstName + ' إنك اخترتي Lash & Laid. وصلنا طلب حجزك، وإحنا مستنيين نشوفك.', 'ar') +
+    emailSummary_('تفاصيل طلب حجزك', customerSummaryFields_(booking, 'ar'), true) +
+    emailSection_('إيه اللي هيحصل بعد كده؟', '<p style="margin:0 0 14px;">فريقنا هيراجع المواعيد المتاحة وهيكلمك قريب على واتساب عشان نتفق على تاريخ ووقت يناسبك.</p>' +
+      '<p style="margin:0;"><strong style="color:#450c2e;">موعدك لسه مش مؤكد.</strong> إحنا هنأكد معاكي الميعاد النهائي شخصيًا.</p>') +
+    emailSection_('عندك سؤال أو لوك في بالك؟', '<p style="margin:0 0 22px;">ابعتيلنا رسالة أو ابعتي صور الإلهام بتاعتك. اكتبي رقم الحجز عشان نلاقي طلبك.</p>' +
+      emailButton_(whatsappUrl, 'كلمينا على واتساب')) +
+    '<tr><td class="email-pad" style="padding:0 40px 36px;font:15px/25px Tahoma,Arial,sans-serif;color:#62535c;">بكل حب،<br><strong style="color:#450c2e;">فريق Lash &amp; Laid</strong></td></tr>';
+  const fields = customerSummaryFields_(booking, 'ar');
+  return {
+    subject: 'استلمنا طلب حجزك في Lash & Laid: ' + booking.reference,
+    html: emailShell_('شكرًا يا ' + firstName + '. وصلنا طلب حجزك في Lash & Laid.', content,
+      'ده إيميل تلقائي، والردود مش بتتراجع. لو محتاجة مساعدة، كلمينا على واتساب.', 'ar'),
+    plainText: ['أهلاً ' + firstName + '،', '', 'شكرًا إنك اخترتي Lash & Laid. وصلنا طلب حجزك.',
+      ...fields.map(function (field) {
+        const value = field[2] ? '\u2066' + field[1] + '\u2069' : field[1];
+        return field[0] + ': ' + value;
+      }), '',
+      'فريقنا هيراجع المواعيد المتاحة وهيكلمك قريب على واتساب عشان نتفق على التاريخ والوقت النهائي. موعدك لسه مش مؤكد.',
+      '', 'ده إيميل تلقائي، والردود مش بتتراجع. عندك سؤال أو صور إلهام؟ كلمينا على واتساب:  ' + whatsappUrl, '', 'بكل حب،', 'فريق Lash & Laid'].join('\n')
   };
 }
 
 // Table-based layout and inline styles keep the reading order intact in email clients.
-function emailShell_(preheader, content, footer) {
-  return '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">' +
+function emailShell_(preheader, content, footer, language) {
+  const isArabic = language === 'ar';
+  const lang = isArabic ? 'ar' : 'en';
+  const dir = isArabic ? 'rtl' : 'ltr';
+  const siteUrl = isArabic ? 'https://www.lashandlaid.com/ar/' : 'https://www.lashandlaid.com/';
+  const tagline = isArabic ? 'معيار مختلف للجمال' : 'A DIFFERENT STANDARD OF BEAUTY';
+  const footerPlace = isArabic ? '<span dir="ltr">Lash &amp; Laid</span> &middot; القاهرة الجديدة، مصر' : 'Lash &amp; Laid &middot; New Cairo, Egypt';
+  const websiteLabel = isArabic ? 'شوفي موقعنا' : 'Visit our website';
+  return '<!doctype html><html lang="' + lang + '" dir="' + dir + '"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">' +
     '<meta name="x-apple-disable-message-reformatting"><title>Lash &amp; Laid</title>' +
     '<style>body,table,td,a{-webkit-text-size-adjust:100%;-ms-text-size-adjust:100%}table,td{mso-table-lspace:0pt;mso-table-rspace:0pt}table{border-collapse:collapse}a[x-apple-data-detectors]{color:inherit!important;text-decoration:none!important}@media screen and (max-width:600px){.email-outer{padding:12px 8px!important}.email-pad{padding-left:24px!important;padding-right:24px!important}.email-title{font-size:32px!important;line-height:38px!important}.detail-label,.detail-value{display:block!important;width:auto!important}.detail-label{padding-bottom:3px!important;border-bottom:0!important}.detail-value{padding-top:0!important}.email-button{width:100%!important}}</style></head>' +
-    '<body style="margin:0;padding:0;background-color:#eee9e5;">' +
+    '<body dir="' + dir + '" style="margin:0;padding:0;background-color:#eee9e5;' + (isArabic ? 'font-family:Tahoma,Arial,sans-serif;' : '') + '">' +
     '<div style="display:none!important;visibility:hidden;mso-hide:all;font-size:1px;line-height:1px;max-height:0;max-width:0;opacity:0;overflow:hidden;">' + escapeHtml_(preheader) + '</div>' +
     '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#eee9e5"><tr><td class="email-outer" align="center" style="padding:32px 16px;">' +
     '<!--[if mso]><table role="presentation" width="600" align="center"><tr><td><![endif]-->' +
     '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#fdfbf8" style="width:100%;max-width:600px;background-color:#fdfbf8;">' +
     '<tr><td height="5" bgcolor="#cbb1ed" style="height:5px;font-size:0;line-height:0;">&nbsp;</td></tr>' +
     '<tr><td class="email-pad" align="center" bgcolor="#450c2e" style="padding:28px 40px;background-color:#450c2e;">' +
-    '<a href="https://www.lashandlaid.com/" style="font:32px/40px Georgia,serif;color:#ffffff;text-decoration:none;">Lash &amp; Laid</a>' +
-    '<p style="margin:7px 0 0;font:10px/16px Arial,sans-serif;letter-spacing:2px;color:#ddcbee;">A DIFFERENT STANDARD OF BEAUTY</p></td></tr>' +
+    '<a href="' + siteUrl + '" dir="ltr" style="font:32px/40px Georgia,serif;color:#ffffff;text-decoration:none;">Lash &amp; Laid</a>' +
+    '<p style="margin:7px 0 0;font:10px/16px Arial,sans-serif;letter-spacing:' + (isArabic ? '0' : '2px') + ';color:#ddcbee;">' + tagline + '</p></td></tr>' +
     content +
     '<tr><td class="email-pad" style="padding:24px 40px;border-top:1px solid #e5dcdF;font:12px/20px Arial,sans-serif;color:#776b72;">' +
-    '<p style="margin:0 0 8px;color:#450c2e;">Lash &amp; Laid &middot; New Cairo, Egypt</p>' +
+    '<p style="margin:0 0 8px;color:#450c2e;">' + footerPlace + '</p>' +
     '<p style="margin:0 0 12px;">' + footer + '</p>' +
-    emailLink_('https://www.lashandlaid.com/', 'Visit our website') +
+    emailLink_(siteUrl, websiteLabel) +
     '</td></tr></table><!--[if mso]></td></tr></table><![endif]--></td></tr></table></body></html>';
 }
 
-function emailIntro_(eyebrow, title, copy) {
+function emailIntro_(eyebrow, title, copy, language) {
+  const isArabic = language === 'ar';
   return '<tr><td class="email-pad" style="padding:36px 40px 28px;">' +
-    '<p style="margin:0 0 14px;font:11px/18px Arial,sans-serif;font-weight:bold;letter-spacing:1.6px;color:#79616f;">' + escapeHtml_(eyebrow) + '</p>' +
-    '<h1 class="email-title" style="margin:0 0 18px;font:38px/44px Georgia,serif;font-weight:normal;color:#450c2e;">' + escapeHtml_(title) + '</h1>' +
+    '<p style="margin:0 0 14px;font:11px/18px Arial,sans-serif;font-weight:bold;letter-spacing:' + (isArabic ? '0' : '1.6px') + ';color:#79616f;">' + escapeHtml_(eyebrow) + '</p>' +
+    '<h1 class="email-title" style="margin:0 0 18px;font:38px/44px ' + (isArabic ? 'Tahoma,Arial,sans-serif' : 'Georgia,serif') + ';font-weight:normal;color:#450c2e;">' + escapeHtml_(title) + '</h1>' +
     '<p style="margin:0;font:15px/25px Arial,sans-serif;color:#62535c;">' + escapeHtml_(copy) + '</p></td></tr>';
 }
 
-function emailSummary_(heading, fields) {
+function emailSummary_(heading, fields, rtl) {
   return '<tr><td class="email-pad" style="padding:0 40px 30px;">' +
-    '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#f1eaf5" style="background-color:#f1eaf5;"><tr><td style="padding:22px 24px;">' +
-    '<p style="margin:0 0 12px;font:11px/18px Arial,sans-serif;letter-spacing:1.3px;font-weight:bold;color:#450c2e;">' + escapeHtml_(heading) + '</p>' +
+    '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#f1eaf5" dir="' + (rtl ? 'rtl' : 'ltr') + '" style="background-color:#f1eaf5;"><tr><td style="padding:22px 24px;">' +
+    '<p style="margin:0 0 12px;font:11px/18px Arial,sans-serif;letter-spacing:' + (rtl ? '0' : '1.3px') + ';font-weight:bold;color:#450c2e;">' + escapeHtml_(heading) + '</p>' +
     '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="table-layout:fixed;">' +
-    fields.map(function (field) { return detailRow_(field[0], field[1]); }).join('') +
+    fields.map(function (field) { return detailRow_(field[0], field[1], field[2], rtl); }).join('') +
     '</table></td></tr></table></td></tr>';
 }
 
@@ -235,15 +306,32 @@ function emailLink_(url, label) {
   return '<a href="' + escapeHtml_(url) + '" style="color:#450c2e;text-decoration:underline;text-underline-offset:3px;font-family:Arial,sans-serif;">' + escapeHtml_(label) + '</a>';
 }
 
-function detailRow_(label, value) {
-  return '<tr><td class="detail-label" width="34%" valign="top" style="padding:10px 12px 10px 0;border-bottom:1px solid #dfd6e2;font:13px/21px Arial,sans-serif;color:#776b72;">' + escapeHtml_(label) +
-    '</td><td class="detail-value" valign="top" style="padding:10px 0;border-bottom:1px solid #dfd6e2;font:14px/21px Arial,sans-serif;font-weight:bold;color:#450c2e;overflow-wrap:anywhere;word-break:break-word;">' + escapeHtml_(value) + '</td></tr>';
+function detailRow_(label, value, ltr, rtl) {
+  const labelPadding = rtl ? '10px 0 10px 12px' : '10px 12px 10px 0';
+  const valueHtml = ltr
+    ? '<span dir="ltr" style="direction:ltr;unicode-bidi:isolate;display:inline-block;">' + escapeHtml_(value) + '</span>'
+    : escapeHtml_(value);
+  return '<tr><td class="detail-label" width="34%" valign="top" style="padding:' + labelPadding + ';border-bottom:1px solid #dfd6e2;font:13px/21px Arial,sans-serif;color:#776b72;">' + escapeHtml_(label) +
+    '</td><td class="detail-value" valign="top" style="padding:10px 0;border-bottom:1px solid #dfd6e2;font:14px/21px Arial,sans-serif;font-weight:bold;color:#450c2e;overflow-wrap:anywhere;word-break:break-word;">' + valueHtml + '</td></tr>';
 }
 
 function formatDate_(value) {
   const date = new Date(value + 'T12:00:00');
   if (isNaN(date.getTime())) return value;
   return Utilities.formatDate(date, Session.getScriptTimeZone() || 'Africa/Cairo', 'EEEE, d MMMM yyyy');
+}
+
+function formatDateAr_(value) {
+  const date = new Date(value + 'T12:00:00');
+  if (isNaN(date.getTime())) return value;
+  return WEEKDAYS_AR[date.getDay()] + '، ' + date.getDate() + ' ' + MONTHS_AR[date.getMonth()] + ' ' + date.getFullYear();
+}
+
+function formatPhoneForEmail_(value) {
+  const raw = String(value || '').replace(/[^\d+]/g, '');
+  const egypt = /^\+20(\d{10})$/.exec(raw);
+  if (egypt) return '+20 ' + egypt[1].slice(0, 3) + ' ' + egypt[1].slice(3, 6) + ' ' + egypt[1].slice(6);
+  return raw || String(value || '');
 }
 
 function escapeHtml_(value) {

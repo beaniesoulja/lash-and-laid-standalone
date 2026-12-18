@@ -4,7 +4,9 @@
 
 The staff notification uses email-client-safe table markup, inline CSS, a plain-text fallback, a WhatsApp follow-up button, a booking-tracker button, and a clear notice that the requested date is not yet confirmed.
 
-When the customer supplies a valid optional email address, the receiver also sends a branded thank-you email. It confirms that the request was saved, shows the booking reference and request summary, explains that the date is still pending, and tells the customer to expect confirmation shortly. No customer email is sent when the optional field is empty.
+When the customer supplies a valid required email address, the receiver also sends a branded thank-you email. It confirms that the request was saved, shows the customer's name, service, preferred date, WhatsApp number, email and booking reference, explains that the date is still pending, and tells the customer to expect confirmation shortly. No customer email is sent when the email is missing or invalid.
+
+Customer email language follows the booking page. The Worker sends `language: "ar"` for `/ar/` submissions and `language: "en"` otherwise (missing or unknown values default to English). Arabic submissions get an RTL HTML and plain-text customer email with Egyptian Arabic copy, Arabic service labels, Arabic weekday/month names, formatted Egyptian WhatsApp numbers, and LTR-isolated phone/email/reference values in an RTL layout. The staff email remains English and adds a `Language` row; for Arabic customers its WhatsApp follow-up button starts an Arabic message. The four service values stay canonical in D1/Sheets.
 
 The receiver also writes optional UTM source, medium, campaign, content, and term into columns O:S of the private Bookings sheet. These are campaign labels for attribution, not customer contact details or proof an ad was displayed. The updated code adds those column headings if they are blank.
 
@@ -14,7 +16,7 @@ The receiver also writes optional UTM source, medium, campaign, content, and ter
 2. Keep `BOOKING_WEBHOOK_SECRET`, `RESEND_API_KEY`, and `RESEND_FROM_EMAIL` in Apps Script properties. Never place secret values in this repository. The existing live receiver sends through Resend from `noreply@lashandlaid.com`; preserve that provider and the WhatsApp-only contact guidance.
 3. Save the project.
 4. Edit the existing web-app deployment, select **New version**, and deploy it without changing the web-app URL.
-5. Submit a clearly labelled test request and confirm the Supabase row, Google Sheets row, and HTML notification email.
+5. Submit a clearly labelled test request in each language and confirm the Cloudflare D1 record, Google Sheets row, staff notification and localised HTML customer email.
 
 The spreadsheet ID and notification inbox are operational configuration for this business. All credentials and webhook secrets remain outside the repository.
 

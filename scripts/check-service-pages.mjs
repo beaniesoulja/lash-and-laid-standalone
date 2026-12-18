@@ -85,8 +85,13 @@ console.log(`PASS: ${routes.length} bilingual canonical pages, unique titles, hr
 
 for (const route of routes) {
   const page = read(route);
+  const isArabic = route.startsWith('/ar/');
   assert.match(page, /data-booking-endpoint="\/api\/submit-booking"/, "same-origin Cloudflare booking endpoint");
   assert.match(page, /<input[^>]*name="email"[^>]*required/, "email is required on every page");
   assert.doesNotMatch(page, /Email (?:address \(optional\)|is optional)/, "email is never described as optional");
   assert.doesNotMatch(page, /xdjajqohyikwnfcqroyy\.supabase\.co/, "no legacy backend dependency in page");
+  assert.ok(page.includes(`<input type="hidden" name="language" value="${isArabic ? 'ar' : 'en'}">`), `${route}: booking language follows page language`);
+  assert.ok(page.includes('data-date-picker') && page.includes('id="bookingDateDisplay"') && page.includes('data-calendar-title'), `${route}: localized booking calendar is present`);
+  assert.match(page, /<input id="bookingDateDisplay"[^>]*required/, `${route}: date selection is required`);
+  assert.doesNotMatch(page, /type="date"/, `${route}: no browser-locale native date input`);
 }

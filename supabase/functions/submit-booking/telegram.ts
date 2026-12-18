@@ -7,6 +7,7 @@ type TelegramBooking = {
   whatsapp?: string;
   email?: string;
   source?: string;
+  language?: string;
   campaignSource?: string | null;
   campaignMedium?: string | null;
   campaignName?: string | null;
@@ -48,6 +49,7 @@ export async function notifyTelegram(booking: TelegramBooking, options: Telegram
     `Requested date: ${line(booking.requestedDate)}`,
     `Submitted at: ${line(booking.submittedAt || 'Not provided')}`,
     `Source: ${line(booking.source || 'Website')}`,
+    `Customer language: ${booking.language === 'ar' ? 'Arabic' : 'English'}`,
     'Booking terms: Accepted',
     "Status: Awaiting manual confirmation",
     ...([
