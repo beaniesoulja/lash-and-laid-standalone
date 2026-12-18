@@ -30,6 +30,8 @@ The existing Google Sheets tracker remains available. The authoritative new reco
 
 `booking_notifications` records Google/Resend and Telegram delivery-attempt statuses. `sent` means the receiver accepted the request; actual email delivery is verified in Resend. Failed or pending notifications require investigation; never ask a client to resubmit an already-saved booking. The receiver's existing duplicate-reference handling prevents duplicate spreadsheet rows. Background execution and provider failures can leave a pending status; there is no automatic indefinite replay.
 
+After the 2026-12-18 ownership migration, the Apps Script project is owned by `beanie.m4a@gmail.com` and runs as that account. The private tracker sheet remains owned by `lashandlaid@gmail.com` but is shared with beanie as Editor; keep that Editor access, otherwise the receiver cannot append rows.
+
 Private photo links can be issued with the exported `signPhoto` helper using the server-side signing secret, or staff may download objects through the authenticated R2 dashboard. Do not make the bucket public.
 
 ## Migration and rollback

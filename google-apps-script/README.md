@@ -21,3 +21,11 @@ The receiver also writes optional UTM source, medium, campaign, content, and ter
 The spreadsheet ID and notification inbox are operational configuration for this business. All credentials and webhook secrets remain outside the repository.
 
 On 2026-10-11, deployment version 8 added campaign columns and formula-safe spreadsheet cells to the existing live Resend receiver without changing its web-app URL or access settings. No real booking or email was sent as part of that deployment verification.
+
+## Ownership and live deployment
+
+On 2026-12-18 the **Lash & Laid Booking Receiver** project was transferred from `lashandlaid@gmail.com` to `beanie.m4a@gmail.com` and re-authorised for the new owner. Deployment version 9 uses the same web-app URL and deployment ID, executes as `beanie.m4a@gmail.com`, and remains accessible to anyone with the URL.
+
+Because the web app executes as its owner, `beanie.m4a@gmail.com` must also be able to edit the private **Lash & Laid Booking Tracker** spreadsheet. The sheet is still owned by `lashandlaid@gmail.com` and is shared with `beanie.m4a@gmail.com` as Editor. Keep that access when changing either account. The staff inbox remains `lashandlaid@gmail.com`.
+
+The 2026-12-18 live verification used a labelled Arabic request, `LL-261218-1016`: both D1 notification statuses were `sent`, the tracker row was appended, the Arabic customer email arrived at the test address, and the English staff email showed `Language: Arabic`. The test rows were removed from D1 and the tracker after verification; an earlier failed test row is covered by the same local-only backup.

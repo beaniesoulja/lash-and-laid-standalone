@@ -107,7 +107,7 @@ When a customer submits the form:
 1. The booking is validated and stored privately in Cloudflare D1.
 2. The existing Apps Script receiver adds the request to the Lash & Laid Google Sheet and sends the branded emails. The Worker forwards the page language (`ar` or `en`) with the notification.
 3. A staff notification email is sent to `Lashandlaid@gmail.com`, with a private Telegram alert as well.
-   The version-controlled Apps Script source is in `google-apps-script/Code.gs`; its webhook secret stays in Apps Script properties and is never committed.
+   The version-controlled Apps Script source is in `google-apps-script/Code.gs`; its webhook secret stays in Apps Script properties and is never committed. The live script project is owned by `beanie.m4a@gmail.com`, and the private tracker sheet is shared with that account as Editor for the receiver's write access.
 4. The customer receives a branded acknowledgement at their required email address, in the language of the page they submitted from. It includes their name, service, preferred date, WhatsApp number, email, booking reference and the reminder that staff confirmation will follow. The staff email stays in English and shows the customer language.
 5. A clear confirmation screen shows the booking reference and a WhatsApp button.
 6. The customer opens WhatsApp, reviews the pre-filled message, and taps Send. Opening WhatsApp does not send the message automatically.
