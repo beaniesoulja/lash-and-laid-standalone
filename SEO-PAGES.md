@@ -35,6 +35,14 @@ Every page has one `h1`, a unique title and description, a self-referencing abso
 - Articles: `BlogPosting` (headline, image, dates, author, publisher, `mainEntityOfPage`, `wordCount`, `inLanguage`), `WebPage` and a three-item `BreadcrumbList`.
 - Do not add ratings, reviews, street addresses, opening hours or map coordinates until the owner supplies verified facts.
 
+## Social previews
+
+All 20 pages have `og:title`, `og:description`, `og:url`, `og:type`, locale tags, `og:image` plus `secure_url`, JPEG type, 1200x630 dimensions and alt text, followed by a matching `twitter:card="summary_large_image"` block. `og:url` matches the canonical and Twitter mirrors the Open Graph title, description and image.
+
+The preview cards live in `public/assets/social/` as five language-neutral 1200x630 JPEGs between 60-120 KB. They are intentionally separate from the portrait WebP page photos, which are not a reliable link-preview format on every social crawler. Build them with `python3 scripts/build-social-images.py` (needs Pillow); `scripts/check-social.mjs` checks every sitemap URL for complete metadata and that each image exists, is JPEG, is 1200x630 and is under 300 KB.
+
+Social platforms cache old cards aggressively. After deploying, re-scrape in Meta's Sharing Debugger and share the live URL in a fresh WhatsApp/Instagram chat. Use a query-string test only for cache busting, not for links published to customers.
+
 ## Sitemap and robots
 
 `public/sitemap.xml` is generated with all 20 URLs (ten English and ten Arabic), absolute `<loc>` values and W3C dates. `lastmod` for articles comes from each language's `updatedAt`; for static pages it uses the `updated` constant in `scripts/build-sitemap.mjs`. Bump that constant when static copy or shared chrome changes significantly. `robots.txt` allows crawling and declares the sitemap.

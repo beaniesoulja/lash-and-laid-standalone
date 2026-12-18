@@ -54,6 +54,19 @@ To add an article, add one object with the same slug and fields to both blog con
 
 Language variants use separate URLs, reciprocal `hreflang` annotations and `x-default` to English. There is no IP or browser redirect: Google's guidance is to let users and search engines reach both versions, and the header switch gives visitors the choice.
 
+## Social link previews
+
+Every page has Open Graph and `summary_large_image` X/Twitter metadata for WhatsApp, Instagram/Meta and other link-preview crawlers. The image is a 1200x630 JPEG (about 60-120 KB) in `public/assets/social/`, not the portrait WebP used in the page design. Preview titles and descriptions follow the page's language; the five cards are shared across both languages.
+
+The cards are generated from the original studio photos and can be rebuilt with Pillow:
+
+```sh
+python3 -m pip install Pillow
+python3 scripts/build-social-images.py
+```
+
+`npm run check:pages` now also validates that every one of the 20 pages has matching OG/Twitter tags, a 1200x630 JPEG image, alt text, and a file under 300 KB. When page titles or descriptions change, `npm run build` refreshes the metadata. Social apps cache previews: after deploying, refresh through Meta's Sharing Debugger and share the live URL in a fresh chat to test WhatsApp/Instagram.
+
 ## Host with Docker
 
 ```sh

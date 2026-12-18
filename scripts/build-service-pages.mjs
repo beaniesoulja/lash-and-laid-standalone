@@ -7,7 +7,7 @@ import { servicePagesAr } from '../content/service-pages.ar.mjs';
 import { blogPosts as blogPostsEn } from '../content/blog-posts.mjs';
 import { blogPosts as blogPostsAr } from '../content/blog-posts.ar.mjs';
 import {
-  alternateLinks, escapeHtml as escape, extractChrome, localPath, localUrl, locales, origin, publicDir, readHtml, switchLanguage
+  alternateLinks, escapeHtml as escape, extractChrome, localPath, localUrl, locales, origin, publicDir, readHtml, socialMetaTags, switchLanguage
 } from './build-helpers.mjs';
 
 const homeByLocale = { en: readHtml('/'), ar: readHtml('/ar/') };
@@ -120,6 +120,8 @@ for (const { locale, page } of allPages) {
   const chrome = chromeByLocale[locale];
   const header = switchLanguage(chrome.header, locale, route);
   const footer = chrome.footer;
+  const shareImage = page.image || 'lash-laid-hero.webp';
+  const shareAlt = page.alt || (locale === 'ar' ? 'فن الشعر والرموش من Lash & Laid في القاهرة الجديدة' : 'Lash & Laid hair and lash artistry in New Cairo');
   const schema = { '@context': 'https://schema.org', '@graph': [
     { '@type': page.slug === 'contact' ? 'ContactPage' : 'WebPage', '@id': `${url}#webpage`, url, name: page.title, description: page.description, inLanguage: language.htmlLang, isPartOf: {'@id': `${origin}/#website`}, about: {'@id': `${origin}/#business`}, breadcrumb: {'@id': `${url}#breadcrumb`} },
     { '@type': 'BreadcrumbList', '@id': `${url}#breadcrumb`, itemListElement: [ {'@type': 'ListItem', position: 1, name: labels.home, item: localUrl(locale, '/')}, {'@type': 'ListItem', position: 2, name: page.name, item: url} ] }
@@ -131,7 +133,7 @@ for (const { locale, page } of allPages) {
 <link rel="canonical" href="${url}">
 ${alternateLinks(route)}
 <link rel="icon" type="image/svg+xml" href="/assets/lash-laid-icon-plum.svg"><link rel="stylesheet" href="/styles.css"><link rel="stylesheet" href="/service-pages.css">${locale === 'ar' ? '<link rel="stylesheet" href="/rtl.css">' : ''}
-<meta property="og:type" content="website"><meta property="og:site_name" content="Lash &amp; Laid"><meta property="og:title" content="${escape(page.title)}"><meta property="og:description" content="${escape(page.description)}"><meta property="og:url" content="${url}"><meta property="og:image" content="${origin}/assets/${page.image || 'lash-laid-hero.webp'}"><meta property="og:locale" content="${language.ogLocale}"><meta property="og:locale:alternate" content="${language.alternateOgLocale}"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="${escape(page.title)}"><meta name="twitter:description" content="${escape(page.description)}"><meta name="twitter:image" content="${origin}/assets/${page.image || 'lash-laid-hero.webp'}">
+${socialMetaTags({ title: page.title, description: page.description, url, image: shareImage, imageAlt: shareAlt, locale })}
 <script type="application/ld+json">${JSON.stringify(schema)}</script>
 ${chrome.scripts}</head><body><a class="skip-link" href="#main">${locale === 'ar' ? 'روحي للمحتوى' : 'Skip to content'}</a><div class="site" id="top">${header}
 <main class="detail-page" id="main"><nav class="breadcrumbs" aria-label="${labels.breadcrumb}"><a href="${localPath(locale, '/')}">${labels.home}</a><span aria-hidden="true">/</span><span aria-current="page">${escape(page.name)}</span></nav>

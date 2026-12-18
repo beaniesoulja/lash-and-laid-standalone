@@ -5,6 +5,8 @@ import { join } from 'node:path';
 
 export const origin = 'https://www.lashandlaid.com';
 export const publicDir = fileURLToPath(new URL('../public/', import.meta.url));
+export const SOCIAL_WIDTH = 1200;
+export const SOCIAL_HEIGHT = 630;
 
 export const locales = {
   en: { prefix: '', htmlLang: 'en', dir: 'ltr', ogLocale: 'en_US', alternateOgLocale: 'ar_EG' },
@@ -24,6 +26,44 @@ export function localPath(locale, route) {
 
 export function localUrl(locale, route) {
   return `${origin}${localPath(locale, route)}`;
+}
+
+export function socialImagePath(image = 'lash-laid-hero.webp') {
+  return `/assets/social/${image.replace(/\.webp$/, '-og.jpg')}`;
+}
+
+export function socialImageUrl(image = 'lash-laid-hero.webp') {
+  return `${origin}${socialImagePath(image)}`;
+}
+
+// Open Graph drives WhatsApp, Instagram/Meta and most other link previews;
+// summary_large_image is the matching X/Twitter card. Use a landscape JPEG
+// because the portrait WebP page photos are not reliably supported by crawlers.
+export function socialMetaTags({ title, description, url, image = 'lash-laid-hero.webp', imageAlt, type = 'website', locale = 'en' }) {
+  const lang = locales[locale];
+  const shareUrl = socialImageUrl(image);
+  const alt = escapeHtml(imageAlt || 'Lash & Laid hair and lash studio in New Cairo');
+  return [
+    `<meta property="og:type" content="${type}">`,
+    '<meta property="og:site_name" content="Lash &amp; Laid">',
+    `<meta property="og:title" content="${escapeHtml(title)}">`,
+    `<meta property="og:description" content="${escapeHtml(description)}">`,
+    `<meta property="og:url" content="${url}">`,
+    `<meta property="og:image" content="${shareUrl}">`,
+    `<meta property="og:image:url" content="${shareUrl}">`,
+    `<meta property="og:image:secure_url" content="${shareUrl}">`,
+    '<meta property="og:image:type" content="image/jpeg">',
+    `<meta property="og:image:width" content="${SOCIAL_WIDTH}">`,
+    `<meta property="og:image:height" content="${SOCIAL_HEIGHT}">`,
+    `<meta property="og:image:alt" content="${alt}">`,
+    `<meta property="og:locale" content="${lang.ogLocale}">`,
+    `<meta property="og:locale:alternate" content="${lang.alternateOgLocale}">`,
+    '<meta name="twitter:card" content="summary_large_image">',
+    `<meta name="twitter:title" content="${escapeHtml(title)}">`,
+    `<meta name="twitter:description" content="${escapeHtml(description)}">`,
+    `<meta name="twitter:image" content="${shareUrl}">`,
+    `<meta name="twitter:image:alt" content="${alt}">`
+  ].join('\n');
 }
 
 export function alternateLinks(route) {

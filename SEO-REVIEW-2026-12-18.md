@@ -21,6 +21,7 @@
 - **International signals:** reciprocal `hreflang` for English and Arabic plus `x-default` to English; no forced IP/browser redirects, following Google's multilingual guidance.
 - **Structured data:** added `Blog`/`BlogPosting` schema, corrected the Arabic homepage WebPage `@id`/URL, added `addressRegion`, New Cairo/Cairo/Egypt `areaServed`, offer URLs and starting-price data via `priceSpecification.minPrice` (not fixed prices). No reviews, ratings, addresses or hours were invented.
 - **Discovery and consistency:** sitemap expanded to 20 URLs, `lastmod` now follows each language's article dates (static pages use the documented release date constant), language switcher targets checked, and the check accepts both 301 and 308 for Cloudflare's slashless permanent redirects.
+- **Social link previews:** every page now has complete Open Graph and `summary_large_image` Twitter metadata pointing at a dedicated 1200x630 JPEG card (60-121 KB) rather than the portrait WebP page photo. Five social cards are generated from the studio photos by `scripts/build-social-images.py`; titles, descriptions, URLs, locale and image alt text are page-specific in each language (article cards use the article's own image and alt).
 - **Accessibility and mobile:** made the article sidebar a non-landmark group, wrapped the floating WhatsApp link in a labelled complementary landmark, grouped labelled decorative blocks, improved placeholder contrast to pass 4.5:1, and tightened the header spacing so the logo stays on one line at 320-390px.
 - **Arabic currency:** visible Arabic prices now read `1,500 جنيه` style while JSON-LD keeps `EGP`.
 
@@ -34,9 +35,10 @@ node --test scripts/booking-regression.test.mjs cloudflare/worker.test.mjs
 ```
 
 - Build: 8 service pages, 4 English + 4 Arabic articles, 2 journal indexes, 20 sitemap URLs.
-- `check:pages`: PASS on 20 bilingual pages, titles, hreflang, JSON-LD, sitemap, internal links and shared booking forms.
+- `check:pages`: PASS on 20 bilingual pages, titles, hreflang, JSON-LD, sitemap, internal links and shared booking forms; all 20 also have complete OG/Twitter metadata and valid 1200x630 JPEG preview cards under 300 KB.
 - Booking/Worker regression tests: 15 passed, 0 failed.
 - Local HTTP checks: all sampled English and Arabic routes returned 200; slashless routes redirected permanently with query strings preserved.
+- WhatsApp and Facebook user-agent requests to the local preview returned 200 for the pages and their JPEG social cards with the expected title/description/locale tags.
 - Headless Chrome checks at 390 and 1440 found no horizontal page overflow. Header checks at 320, 360, 375 and 390 found no overlap and no wrapped logo after the spacing fix.
 
 ## Still to do before Google can see this
