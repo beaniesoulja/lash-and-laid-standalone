@@ -39,11 +39,27 @@ npm run indexnow
 - The `Wig care & customization` offer now points to `/wig-customization/` (or the Arabic counterpart) and carries the December send-in detail.
 - Cloudflare's injected inline script is gone, so the strict CSP no longer blocks a runtime script. Details and redirect rules are in [CLOUDFLARE.md](CLOUDFLARE.md).
 
+## Arabic search and AI-assistant visibility
+
+Checked on 18 December 2026 at 22:50 Cairo via `google.com.eg` with `hl=ar&gl=eg&pws=0`:
+
+- Searching `لاش اند ليد` returned `/ar/` as the first organic result with its Arabic title and snippet; Google's AI Overview answered in Arabic.
+- Searching `lash and laid` returned the English homepage first and `/ar/` second.
+- Searching `تركيب رموش القاهرة الجديدة` showed `/ar/` on the first page, but the Arabic AI Overview featured other providers.
+- Searching `تركيب فرونتال القاهرة الجديدة` and `عناية وتخصيص الباروكة القاهرة الجديدة` both surfaced `/ar/` on the first page. `تصفيف شعر القاهرة الجديدة` did not show Lash & Laid in the top 10.
+- `site:lashandlaid.com/ar` surfaced only `/ar/`; `/ar/lash-extensions/` returned no result. The dedicated Arabic pages for all four service lines and the blog are not in Google's index yet.
+
+The Arabic site covers all four service lines: frontal installation and styling & finishing on `/ar/hair-services/`, wig care & customization on `/ar/wig-customization/`, and lash artistry on `/ar/lash-extensions/`. The homepage's Arabic `BeautySalon.hasOfferCatalog` already lists all four with Arabic names, descriptions and prices.
+
+After the styling query did not surface the site, the `/ar/hair-services/` title, description, intro and styling card were updated to name `تصفيف شعر` explicitly; the Arabic `OfferCatalog` service label now uses the same wording. This needs a recrawl to show in Google.
+
+Both homepages now give the `BeautySalon` and `WebSite` entities the Arabic `alternateName` values `لاش أند ليد` and `لاش اند ليد`, alongside `Lash and Laid`. AI crawlers are allowed: `robots.txt` allows all, `OAI-SearchBot`, `GPTBot`, `Googlebot` and `ClaudeBot` all receive HTTP 200 on an Arabic service page, and Cloudflare Bot Fight Mode is off. ChatGPT/Gemini answer language follows the user's prompt and their citations are not directly controllable; getting the remaining Arabic pages indexed is the main lever.
+
 ## Follow-up schedule
 
 Three scheduled tasks were created in this session on 18 December 2026 (Africa/Cairo):
 
-1. **19 Dec 2026, 10:30** — retry Google URL Inspection "Request indexing" after the daily quota resets, starting with `/wig-customization/`, `/ar/wig-customization/` and the unrequested Arabic articles.
+1. **19 Dec 2026, 10:30** — retry Google URL Inspection "Request indexing" after the daily quota resets, prioritising the 10 unconfirmed Arabic service/blog URLs before the remaining English URLs.
 2. **21 Dec 2026, 10:00** — three-day indexing + analytics check: Google indexing report/request results, Bing Site Explorer, Yandex sitemap processing, Brave results, GA4/Meta events, and the GBP address blocker.
 3. **28 Dec 2026, 10:00, then weekly for four weeks** — ongoing visibility review and the end-of-December check for the seasonal "December focus" copy.
 

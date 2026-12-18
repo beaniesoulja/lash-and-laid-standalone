@@ -11,6 +11,13 @@ const routes = [...baseRoutes, ...blogRoutes].flatMap(route => [route, `/ar${rou
 const read = route => readFileSync(join(root, route, 'index.html'), 'utf8');
 const home = read('/');
 const homeAr = read('/ar/');
+for (const [language, html] of [['English', home], ['Arabic', homeAr]]) {
+  const business = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)]
+    .map(match => JSON.parse(match[1]))
+    .find(block => block['@type'] === 'BeautySalon');
+  assert.ok(business, `${language} homepage: BeautySalon schema exists`);
+  assert.ok(business.alternateName.includes('لاش أند ليد') && business.alternateName.includes('لاش اند ليد'), `${language} homepage: Arabic brand aliases`);
+}
 const hairPage = read('/hair-services/');
 assert.ok(hairPage.includes('id="frontal-or-closure"'), 'Hair guide is present');
 assert.ok(!home.includes('/assets/frontal-closure-guide/'), 'Guide images are not added to homepage payload');
