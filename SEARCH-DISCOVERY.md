@@ -8,8 +8,8 @@ The site now exposes 22 indexable URLs: 11 English and 11 Arabic, including `/wi
 
 | Engine | Index / account | Action taken 18 Dec 2026 | Status to watch |
 | --- | --- | --- | --- |
-| Google | Search Console domain property `sc-domain:lashandlaid.com` | Resubmitted `https://www.lashandlaid.com/sitemap.xml`; Google accepted it and the sitemap row showed **Success, 22 discovered pages**. | Page indexing counts and new URL inspection. Earlier in the day 5 pages were indexed and the 3 excluded URLs were intentional HTTP/S + apex redirects. |
-| Bing | Bing Webmaster Tools property `www.lashandlaid.com` (imported from Search Console) | Resubmitted `sitemap.xml` (Bing said "successfully submitted for processing"); manually submitted **22 URLs** with the URL Submission tool; IndexNow also returned HTTP 202 for 22 URLs. | Sitemap should move from the old 5 discovered URLs to 22 after processing. Bing URL Submission has a 100/day quota (22 used). |
+| Google | Search Console domain property `sc-domain:lashandlaid.com` | Resubmitted `https://www.lashandlaid.com/sitemap.xml`; Google accepted it and the sitemap row showed **Success, 22 discovered pages**. | Page indexing report was last refreshed 14 Dec and still showed 5 indexed / 3 not indexed (the 3 are intentional redirects). URL Inspection of `/wig-customization/` said "URL is not on Google: Discovered - currently not indexed"; Request indexing returned "Quota Exceeded". |
+| Bing | Bing Webmaster Tools property `www.lashandlaid.com` (imported from Search Console) | Resubmitted `sitemap.xml`; Bing processed it to **Success, 22 URLs discovered** (crawl 18 Dec). Manually submitted **22 URLs** with the URL Submission tool; IndexNow also returned HTTP 202 for 22 URLs. | Bing URL Submission has a 100/day quota (22 used). Site Explorer can confirm the first indexed new URLs. |
 | Yandex | Yandex Webmaster property `https://www.lashandlaid.com` | Created a Yandex ID via the signed-in Google account; ownership verified by meta tag (`yandex-verification: 7e20759385a75760`); added the sitemap to the processing queue. DNS TXT verification was also left in Cloudflare. | Yandex showed a service notice about delayed index data. Recheck sitemap processing and searchable pages. |
 | Yahoo | Bing-powered index | Covered by Bing Webmaster Tools and the sitemap; Yahoo has no separate site-owner submission flow. | Same as Bing. |
 | DuckDuckGo | Primarily Bing-fed index | Covered by Bing Webmaster Tools, sitemap and IndexNow; no separate webmaster account exists. | Same as Bing. |
@@ -41,14 +41,16 @@ npm run indexnow
 
 ## Follow-up schedule
 
-Two scheduled tasks were created in this session on 18 December 2026 (Africa/Cairo):
+Three scheduled tasks were created in this session on 18 December 2026 (Africa/Cairo):
 
-1. **21 Dec 2026, 10:00** — three-day indexing + analytics check: Google indexing report/request quota, Bing sitemap processing, Yandex sitemap processing, Brave results, GA4/Meta events, and the GBP address blocker.
-2. **28 Dec 2026, 10:00, then weekly for four weeks** — ongoing visibility review and the end-of-December check for the seasonal "December focus" copy.
+1. **19 Dec 2026, 10:30** — retry Google URL Inspection "Request indexing" after the daily quota resets, starting with `/wig-customization/`, `/ar/wig-customization/` and the unrequested Arabic articles.
+2. **21 Dec 2026, 10:00** — three-day indexing + analytics check: Google indexing report/request results, Bing Site Explorer, Yandex sitemap processing, Brave results, GA4/Meta events, and the GBP address blocker.
+3. **28 Dec 2026, 10:00, then weekly for four weeks** — ongoing visibility review and the end-of-December check for the seasonal "December focus" copy.
 
 ## Still open
 
 - **Google Business Profile verification** needs the owner's private mailing address (post office boxes are not accepted). The listing is service-area only, so this address is not published. Do not invent or publish one.
-- Yandex index data and Bing sitemap processing were still pending when this note was updated.
-- Google's URL Inspection "Request indexing" quota had been reached on the earlier batch; retry on the scheduled follow-up, not in a loop.
+- Yandex index data was still pending when this note was updated; Bing sitemap processing completed with 22 discovered URLs.
+- Google's URL Inspection "Request indexing" quota was still exhausted when tested on the new wig page; retry on the scheduled 19 Dec follow-up, not in a loop.
+- Live headless verification at about 20:20 Cairo confirmed the consent gate, live GA4 collection with `G-N0NTY71K88`, Meta Pixel `1797749635409329` initialized with a PageView event, and no console errors or CSP violations.
 - Baidu and other account-gated engines are not verified or submitted.
