@@ -2,6 +2,8 @@
 
 ## Snapshot
 
+_Counts below are the pre-follow-through audit snapshot. The deployed state and completed follow-through are recorded at the end of this page._
+
 - The live site was still the old five-page English build during this review: `/ar/` and `/blog/` returned 404 and the live sitemap had five URLs.
 - The local `feat/blog-seo` change set builds 20 indexable pages: five English pages, five Arabic pages, four English articles and four Arabic articles, plus both journal indexes. All 20 URLs returned 200 on the local preview server.
 - No P0 indexation or rendering blocker was found in the candidate. Search Console and Google Business Profile data were not accessible from this machine, so rankings, impressions and live index coverage were not verified.
@@ -41,7 +43,7 @@ node --test scripts/booking-regression.test.mjs cloudflare/worker.test.mjs
 - WhatsApp and Facebook user-agent requests to the local preview returned 200 for the pages and their JPEG social cards with the expected title/description/locale tags.
 - Headless Chrome checks at 390 and 1440 found no horizontal page overflow. Header checks at 320, 360, 375 and 390 found no overlap and no wrapped logo after the spacing fix.
 
-## Still to do before Google can see this
+## Open items at the audit snapshot (later handled below)
 
 1. **Deploy.** Production was not changed. Publishing, pushing or deploying was not requested and needs explicit approval. After deploying, verify the 20 sitemap URLs and the Cloudflare 301/308 redirects.
 2. **Search Console.** Confirm the DNS-verified property, submit `https://www.lashandlaid.com/sitemap.xml`, inspect `/`, `/ar/`, `/blog/` and one article per language, then Request indexing. Check the Page indexing and Core Web Vitals reports after a few days.
@@ -53,6 +55,18 @@ node --test scripts/booking-regression.test.mjs cloudflare/worker.test.mjs
 8. **Content depth and authority.** The lash page still has only one general priced service block, so expanding it with real service details and adding named practitioner credentials/photos are better next steps than adding more general articles. Monitor Search Console queries for overlap between commercial service pages and "what to expect" guides. Egyptian variants such as `نيو كايرو` only belong in copy if the team confirms that phrasing; no volume claims were tested.
 9. **Cloudflare.** Live pages logged a CSP violation from Cloudflare's injected inline `__CF$cv$params` script. Review Bot Fight Mode / JavaScript detection rather than loosening the site CSP. The apex/www/pages.dev redirect rules live in the Cloudflare dashboard, not in this repo; document or codify them.
 10. **Low-priority HTML/a11y cleanup.** Some validator-only items remain from the original markup: role on the combobox input, the hidden honeypot label, a placeholder `<a>` without an initial href on the hidden WhatsApp button, and `autocomplete="tel-national"` audit warnings. They are not indexation blockers.
+
+## Follow-through later on 18 December 2026
+
+- PR #1 (`b710c7c`) was merged and Cloudflare Pages deployed. After a short propagation wait the then-current 20 bilingual URLs returned 200; the sitemap and social cards were live. A later deployment (`4d049d0`) added the December send-in wig page in both languages, the homepage feature and lash-service depth, bringing the site and sitemap to 22 URLs. `PREVIEW_ORIGIN=https://www.lashandlaid.com npm run check:pages` passes against production.
+- **Search Console:** the `sc-domain:lashandlaid.com` property is accessible. The refreshed sitemap was resubmitted and shows Success with 22 discovered pages. Ten URL-indexing requests had been accepted earlier; the daily quota was then exhausted and remains a scheduled follow-up.
+- **Bing/Yahoo/DuckDuckGo:** Bing Webmaster Tools already had `www.lashandlaid.com`; the sitemap was resubmitted. The URL Submission tool accepted 22 URLs, and IndexNow returned HTTP 202 for 22 URLs. Yahoo and DuckDuckGo use the Bing index, so no separate submission exists.
+- **Yandex:** created a Yandex ID and verified `https://www.lashandlaid.com` with the meta tag (`7e20759385a75760`); the sitemap was added to the processing queue. Yandex warned its index data was delayed.
+- **Brave Search:** all 22 URLs were submitted at `search.brave.com/submit-url`, each with a Success confirmation; Brave says reflection can take up to 3 days. Baidu remains account-gated/unsubmitted. Full status is in [SEARCH-DISCOVERY.md](SEARCH-DISCOVERY.md).
+- **GA4/Meta:** GA4 account and web stream created (`G-N0NTY71K88`); Meta Business Portfolio, Lash & Laid Facebook Page, Instagram link and Pixel dataset (`1797749635409329`) set up. IDs are in both homepages and all generated pages. Headless checks confirmed no analytics loads before consent; after opt-in, GA4 `page_view` reached google-analytics.com and Meta Pixel initialized the correct ID. Live event review is on the scheduled follow-up.
+- **CSP and redirects:** Bot Fight Mode and JavaScript Detections were disabled at Cloudflare (including `enable_js:false` via a temporary one-zone token, revoked after use). Fresh live HTML no longer contains `__CF$cv$params`; the strict CSP was not loosened. Apex/www/pages.dev redirects were verified and documented in [CLOUDFLARE.md](CLOUDFLARE.md).
+- **Performance:** the six active guide images are WebP at about 387 KB total (about 5.1 MB PNG before). `libphonenumber.js` now loads only when the booking dialog is opened. The Nu HTML Checker reported zero messages on all 22 built pages; the previously flagged honeypot, combobox, phone autocomplete and placeholder-link errors are fixed. 15 booking/Worker tests pass.
+- **Still owner-supplied/blocked:** Google Business Profile verification requires the owner's private mailing address (service-area; not published). Native Arabic copy/artwork review is an editorial follow-up, not an indexation blocker.
 
 ## Reference guidance used
 

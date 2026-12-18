@@ -30,7 +30,7 @@ Every page has one `h1`, a unique title and description, a self-referencing abso
 
 ## Structured data
 
-- Homepage: `BeautySalon` (with `addressRegion`, `areaServed` for New Cairo/Cairo/Egypt, offer URLs and `priceSpecification.minPrice` because prices are "from"), plus `WebSite` and `WebPage`.
+- Homepage: `BeautySalon` (with `addressRegion`, `areaServed` for New Cairo/Cairo/Egypt, offer URLs and `priceSpecification.minPrice` because prices are "from"), plus `WebSite` and `WebPage`. `sameAs` links Instagram, TikTok, Snapchat, WhatsApp, Telegram and the Lash & Laid Facebook Page.
 - Service pages: `WebPage`/`ContactPage` and `BreadcrumbList`.
 - Journal index: `Blog` with its `BlogPosting` list and `BreadcrumbList`.
 - Articles: `BlogPosting` (headline, image, dates, author, publisher, `mainEntityOfPage`, `wordCount`, `inLanguage`), `WebPage` and a three-item `BreadcrumbList`.
@@ -81,4 +81,4 @@ PREVIEW_ORIGIN=http://127.0.0.1:3431 npm run check:pages
 4. The GA4 measurement ID and Meta Pixel ID are set in the analytics script tag in both homepages. Rebuild after any ID change and verify consent-gated events in DebugView/Test Events.
 5. Confirm real address/public hours or service-area settings before adding them to visible copy and schema.
 
-See `SEO-REVIEW-2026-12-18.md` for the full audit findings and what remains owner-supplied.
+See `SEO-REVIEW-2026-12-18.md` for the full audit findings and what remains owner-supplied, and `SEARCH-DISCOVERY.md` for Google/Bing/Yandex/Brave verification, IndexNow instructions and the scheduled follow-ups.

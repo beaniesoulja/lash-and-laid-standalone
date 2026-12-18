@@ -2,7 +2,7 @@
 
 This is the independent, self-hosted Lash & Laid booking website, with an Egyptian Arabic version and a bilingual journal. It has no customer checkout or website administration area.
 
-The production canonical URL is `https://www.lashandlaid.com`. The apex domain and Cloudflare Pages project hostname permanently redirect to this `www` address while preserving the request path and query string. The dashboard-only redirect rules and CSP/Bot Fight Mode notes are in [CLOUDFLARE.md](CLOUDFLARE.md).
+The production canonical URL is `https://www.lashandlaid.com`. The apex domain and Cloudflare Pages project hostname permanently redirect to this `www` address while preserving the request path and query string. The dashboard-only redirect rules and CSP/Bot Fight Mode notes are in [CLOUDFLARE.md](CLOUDFLARE.md); search-engine verification, submissions and IndexNow instructions are in [SEARCH-DISCOVERY.md](SEARCH-DISCOVERY.md).
 
 ## Included
 
