@@ -49,8 +49,8 @@ Three scheduled tasks were created in this session on 18 December 2026 (Africa/C
 
 ## Still open
 
-- **Google Business Profile verification** needs the owner's private mailing address (post office boxes are not accepted). The listing is service-area only, so this address is not published. Do not invent or publish one.
+- **Google Business Profile is not publicly visible.** On 18 Dec the profile showed "Verification not successful. To get verified, submit another recording," and the next step asks for the owner's private postal address (hidden from the public; post office boxes are not accepted). Existing fields are consistent: Beauty Salon, service area Cairo/Cairo Governorate, hours 10:00-22:00, +20 109 244 5224, and `https://www.lashandlaid.com/`. We did not enter or invent an address; the owner must supply it and complete the recording step.
 - Yandex index data was still pending when this note was updated; Bing sitemap processing completed with 22 discovered URLs.
 - Google's URL Inspection "Request indexing" quota was still exhausted when tested on the new wig page; retry on the scheduled 19 Dec follow-up, not in a loop.
-- Live headless verification at about 20:20 Cairo confirmed the consent gate, live GA4 collection with `G-N0NTY71K88`, Meta Pixel `1797749635409329` initialized with a PageView event, and no console errors or CSP violations.
+- Live headless verification at about 20:20 Cairo confirmed the consent gate, live GA4 collection with `G-N0NTY71K88`, Meta Pixel `1797749635409329` initialized with a PageView event in its `fbq` state, and no console errors or CSP violations. Meta Events Manager had not yet displayed processed activity at the time of writing; its UI allows up to 30 minutes for activity to appear, so the 19/21 Dec check should confirm ingestion.
 - Baidu and other account-gated engines are not verified or submitted.
