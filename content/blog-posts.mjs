@@ -3,15 +3,15 @@
 
 export const blogIntro = {
   title: 'Lash & Laid Journal | Hair, Lash and Wig Guides',
-  description: 'Practical guides to frontals, wigs and lash extensions in New Cairo, with clear details from the Lash & Laid studio to help you choose your next look.'
+  description: 'Practical guides to frontals, wigs and lash extensions in Cairo, with clear details from the Lash & Laid studio to help you choose your next look.'
 };
 
 export const blogPosts = [
   {
-    slug: 'frontal-or-closure-new-cairo',
+    slug: 'frontal-or-closure-cairo',
     title: 'Frontal or Closure? Which One Is Right for You?',
-    seoTitle: 'Frontal or Closure? A Guide for New Cairo Clients | Lash & Laid',
-    description: 'Wondering whether a frontal or a closure suits you? Compare coverage, parting flexibility and upkeep, then choose with Lash & Laid in New Cairo.',
+    seoTitle: 'Frontal or Closure? A Guide for Cairo Clients | Lash & Laid',
+    description: 'Wondering whether a frontal or a closure suits you? Compare coverage, parting flexibility and upkeep, then choose with Lash & Laid in Cairo.',
     excerpt: 'A clear look at the difference between a frontal and a closure: what each covers, how they differ in styling and upkeep, and how to choose what fits your routine.',
     category: 'Hair',
     publishedAt: '2026-12-18',
@@ -26,7 +26,7 @@ export const blogPosts = [
     body: [
       '<h2 id="start-with-the-difference">Start with the difference</h2>',
       '<p>Choosing between a frontal and a closure is not about picking the more expensive or more popular option. It is about how you like your hairline to look and how much styling and upkeep you want in your routine. Our <a href="/hair-services/#frontal-or-closure">Frontal or Closure guide</a> breaks the comparison down in six illustrated slides. This article walks through the same decision in more detail, so you can arrive at your appointment with the right questions.</p>',
-      '<p>Lash &amp; Laid is a hair and lash studio in New Cairo, created for Afrocentric women. On our <a href="/hair-services/">hair services page</a>, you will find frontal installation, glueless frontal installation, wig revamping, wig styling, wig customization and wig maintenance. We welcome clients from across Cairo, by appointment only. Whatever you wear today, the goal is a finish that feels like you. If your lashes are part of the plan too, <a href="/lash-extensions/">explore lash services</a>.</p>',
+      '<p>Lash &amp; Laid is a hair and lash studio in Cairo, created for Afrocentric women. On our <a href="/hair-services/">hair services page</a>, you will find frontal installation, glueless frontal installation, wig revamping, wig styling, wig customization and wig maintenance. We welcome clients from across Cairo, by appointment only. Whatever you wear today, the goal is a finish that feels like you. If your lashes are part of the plan too, <a href="/lash-extensions/">explore lash services</a>.</p>',
       '<h2 id="what-a-closure-is">What a closure is</h2>',
       '<p>A closure covers a smaller section at the front of your wig. It is a focused piece of coverage rather than a full hairline. If you picture a simple, polished look with less styling around the hairline, a closure is often the piece people mean. The guide describes a closure as usually easier to maintain, and that is worth weighing against your week.</p>',
       '<p>Think about the morning you actually have. Do you want to set your hairline quickly and leave it alone? Do you prefer a clean, simple finish that does not ask for much styling? Those are closure conversations. A closure can suit you if easier maintenance and a straightforward, polished look matter more to you than switching your parting.</p>',
@@ -54,15 +54,15 @@ export const blogPosts = [
       '<li>What are you wearing now, and what would you like to change?</li>',
       '</ul>',
       '<p>If you are unsure, say so. We would rather have a frank conversation than see you book a service that does not suit you. Tell us about your preferred style and maintenance routine, and we will discuss the options with you, just as the guide invites you to.</p>',
-      '<p>Still deciding? <a href="/contact/">Message the Lash &amp; Laid team</a> with your preferred style and maintenance routine, or <a href="/booking/">request an appointment</a> for a frontal installation. We are based in New Cairo and welcome clients from across Cairo by appointment. If you are leaning toward a frontal, read <a href="/blog/frontal-installation-what-to-expect/">what to expect at your frontal installation</a>, or <a href="/blog/">explore more from the journal</a>.</p>'
+      '<p>Still deciding? <a href="/contact/">Message the Lash &amp; Laid team</a> with your preferred style and maintenance routine, or <a href="/booking/">request an appointment</a> for a frontal installation. We are based in Cairo and welcome clients from across Cairo by appointment. If you are leaning toward a frontal, read <a href="/blog/frontal-installation-what-to-expect/">what to expect at your frontal installation</a>, or <a href="/blog/">explore more from the journal</a>.</p>'
     ].join('\n')
   },
   {
     slug: 'frontal-installation-what-to-expect',
     title: 'What to Expect at Your Frontal Installation',
-    seoTitle: 'Frontal Installation in New Cairo: What to Expect | Lash & Laid',
-    description: 'Booked a frontal installation at Lash & Laid in New Cairo? Here is what to expect, from your request and preparation to pricing from EGP 1,500.',
-    excerpt: 'From the request form and the 20-minute preparation window to the finished-look video, here is how a frontal installation appointment works at Lash & Laid in New Cairo.',
+    seoTitle: 'Frontal Installation in Cairo: What to Expect | Lash & Laid',
+    description: 'Booked a frontal installation at Lash & Laid in Cairo? Here is what to expect, from your request and preparation to pricing from EGP 1,500.',
+    excerpt: 'From the request form and the 20-minute preparation window to the finished-look video, here is how a frontal installation appointment works at Lash & Laid in Cairo.',
     category: 'Hair',
     publishedAt: '2026-12-18',
     updatedAt: '2026-12-18',
@@ -75,9 +75,9 @@ export const blogPosts = [
     ],
     body: [
       '<h2 id="the-service-at-a-glance">The service at a glance</h2>',
-      '<p>Frontal installation is one of the hair services at Lash &amp; Laid in New Cairo. It starts from EGP 1,500, takes approximately two hours, and includes a finished-look video. You should also allow about 20 minutes for preparation before the installation starts.</p>',
+      '<p>Frontal installation is one of the hair services at Lash &amp; Laid in Cairo. It starts from EGP 1,500, takes approximately two hours, and includes a finished-look video. You should also allow about 20 minutes for preparation before the installation starts.</p>',
       '<p>Those figures are the outline. We will confirm the service scope, final price and schedule with you before your appointment, so you know what you are booking. If your wig or hair needs specific preparation, tell us when you arrange your visit and we will confirm what is needed.</p>',
-      '<p>Lash &amp; Laid is an appointment-only studio in New Cairo, welcoming clients from across Cairo. Our hair services also include glueless frontal installation, wig revamping, wig styling, wig customization and wig maintenance. If you are not sure whether frontal installation or glueless frontal installation is right for you, ask before you request.</p>',
+      '<p>Lash &amp; Laid is an appointment-only studio in Cairo, welcoming clients from across Cairo. Our hair services also include glueless frontal installation, wig revamping, wig styling, wig customization and wig maintenance. If you are not sure whether frontal installation or glueless frontal installation is right for you, ask before you request.</p>',
       '<h2 id="requesting-your-appointment">Requesting your appointment</h2>',
       '<p>Visits start with a request, not a confirmed booking. Use the <a href="/booking/">appointment request page</a> or the form on this site. It asks for your full name, WhatsApp phone number, email address, service and preferred date. All are required.</p>',
       '<p>Choose <strong>Frontal installation</strong> from the service list. The preferred date is the day you would like, not a slot you have reserved. Once you save the request, you will see a thank-you message and a booking reference. Keep that reference for any follow-up. We will contact you to agree the final date and time. Nothing is confirmed until then, and walk-ins are not accepted.</p>',
@@ -101,15 +101,15 @@ export const blogPosts = [
       '<li>What should I know about caring for my hair and wig after the appointment?</li>',
       '</ul>',
       '<p>If a question is not answered here, ask us. We will confirm the details for your chosen service before you visit.</p>',
-      '<p>Ready to plan your look? <a href="/booking/">Request your frontal installation</a> and choose a preferred date, or <a href="/contact/">message us on WhatsApp or Telegram</a> with your questions. We are based in New Cairo and welcome clients from across Cairo, by appointment only. To compare hairline options first, read <a href="/blog/frontal-or-closure-new-cairo/">frontal or closure</a>, or <a href="/blog/">browse more from the journal</a>.</p>'
+      '<p>Ready to plan your look? <a href="/booking/">Request your frontal installation</a> and choose a preferred date, or <a href="/contact/">message us on WhatsApp or Telegram</a> with your questions. We are based in Cairo and welcome clients from across Cairo, by appointment only. To compare hairline options first, read <a href="/blog/frontal-or-closure-cairo/">frontal or closure</a>, or <a href="/blog/">browse more from the journal</a>.</p>'
     ].join('\n')
   },
   {
-    slug: 'lash-extensions-new-cairo-what-to-expect',
-    title: 'Lash Extensions in New Cairo: What to Expect',
-    seoTitle: 'Lash Extensions in New Cairo: What to Expect | Lash & Laid',
-    description: 'Planning lash extensions in New Cairo? See the lash services at Lash & Laid, what lash artistry from EGP 1,000 includes and how to request a look.',
-    excerpt: 'A practical look at lash artistry at Lash & Laid in New Cairo: the services on offer, how long the appointment takes, how to choose your look and how to request a visit.',
+    slug: 'lash-extensions-cairo-what-to-expect',
+    title: 'Lash Extensions in Cairo: What to Expect',
+    seoTitle: 'Lash Extensions in Cairo: What to Expect | Lash & Laid',
+    description: 'Planning lash extensions in Cairo? See the lash services at Lash & Laid, what lash artistry from EGP 1,000 includes and how to request a look.',
+    excerpt: 'A practical look at lash artistry at Lash & Laid in Cairo: the services on offer, how long the appointment takes, how to choose your look and how to request a visit.',
     category: 'Lashes',
     publishedAt: '2026-12-18',
     updatedAt: '2026-12-18',
@@ -122,7 +122,7 @@ export const blogPosts = [
     ],
     body: [
       '<h2 id="the-lash-services-at-lash-and-laid">The lash services at Lash &amp; Laid</h2>',
-      '<p>Lash &amp; Laid is a hair and lash studio in New Cairo, created for Afrocentric women. Our lash services are listed as lash extension, lash refill, lash removal and strip lash application. Each is there for a different moment in your routine, from a full look to a refresh, a removal or a strip lash application.</p>',
+      '<p>Lash &amp; Laid is a hair and lash studio in Cairo, created for Afrocentric women. Our lash services are listed as lash extension, lash refill, lash removal and strip lash application. Each is there for a different moment in your routine, from a full look to a refresh, a removal or a strip lash application.</p>',
       '<p>Lash artistry starts from EGP 1,000. That is a starting price: the final price is confirmed with your chosen service. The timing and preparation on this page describe lash artistry. If you are asking about a refill, removal or strip lash application, <a href="/contact/">contact the team</a> for that service’s price, timing and preparation before you book. The <a href="/lash-extensions/">lash extensions page</a> has the full list and the current starting price.</p>',
       '<h2 id="choosing-your-look">Choosing your look</h2>',
       '<p>You do not need to know the name of a lash style before you get in touch. Start with what you like: the finish you have in mind, how you usually wear makeup, and how you want your eyes to feel on an ordinary day. Share photos that show what you mean. Inspiration photos can be sent directly to us on WhatsApp.</p>',
@@ -147,14 +147,14 @@ export const blogPosts = [
       '<li>If I want a refill later, how do I arrange it?</li>',
       '</ul>',
       '<p>We will confirm the details for your chosen service before your appointment. If you are also thinking about your hair, explore <a href="/hair-services/">hair services</a> and read about <a href="/blog/frontal-installation-what-to-expect/">frontal installation</a>.</p>',
-      '<p>Ready when you are: <a href="/lash-extensions/">explore lash services</a>, <a href="/booking/">request an appointment</a>, or <a href="/contact/">message the team</a> with the look you have in mind. We are based in New Cairo and welcome clients from across Cairo. More guidance is in the <a href="/blog/">Lash &amp; Laid journal</a>.</p>'
+      '<p>Ready when you are: <a href="/lash-extensions/">explore lash services</a>, <a href="/booking/">request an appointment</a>, or <a href="/contact/">message the team</a> with the look you have in mind. We are based in Cairo and welcome clients from across Cairo. More guidance is in the <a href="/blog/">Lash &amp; Laid journal</a>.</p>'
     ].join('\n')
   },
   {
     slug: 'wig-care-customization-or-styling',
     title: 'Wig Care, Customization or Styling: Which Do You Need?',
-    seoTitle: 'Wig Care, Customization or Styling in New Cairo | Lash & Laid',
-    description: 'Not sure whether your wig needs care, customization or styling? Compare the options at Lash & Laid in New Cairo and the questions to ask before booking.',
+    seoTitle: 'Wig Care, Customization or Styling in Cairo | Lash & Laid',
+    description: 'Not sure whether your wig needs care, customization or styling? Compare the options at Lash & Laid in Cairo and the questions to ask before booking.',
     excerpt: 'Wig care and customization or styling and finishing? Here is how the two services differ, what each one covers, and how to choose with confidence.',
     category: 'Wig care',
     publishedAt: '2026-12-18',
@@ -193,8 +193,8 @@ export const blogPosts = [
       '<li>How much preparation do you need to do, and how much time do you have?</li>',
       '<li>What is the final price, and when will it be confirmed?</li>',
       '</ul>',
-      '<p>Then <a href="/booking/">request an appointment</a> with the service you have chosen and your preferred date, or <a href="/contact/">message us on WhatsApp or Telegram</a> to talk it through first. Remember that wig care and customization should be arranged at least one day ahead. A saved request is not a confirmed appointment: we will contact you to agree the final date and time. Lash &amp; Laid is based in New Cairo and welcomes clients from across Cairo.</p>',
-      '<p>Not sure where to start? Tell us about your wig and the result you want, and we will help you choose. You can also read <a href="/blog/frontal-or-closure-new-cairo/">frontal or closure</a>, explore <a href="/lash-extensions/">lash services</a>, or browse the <a href="/blog/">Lash &amp; Laid journal</a>.</p>'
+      '<p>Then <a href="/booking/">request an appointment</a> with the service you have chosen and your preferred date, or <a href="/contact/">message us on WhatsApp or Telegram</a> to talk it through first. Remember that wig care and customization should be arranged at least one day ahead. A saved request is not a confirmed appointment: we will contact you to agree the final date and time. Lash &amp; Laid is based in Cairo and welcomes clients from across Cairo.</p>',
+      '<p>Not sure where to start? Tell us about your wig and the result you want, and we will help you choose. You can also read <a href="/blog/frontal-or-closure-cairo/">frontal or closure</a>, explore <a href="/lash-extensions/">lash services</a>, or browse the <a href="/blog/">Lash &amp; Laid journal</a>.</p>'
     ].join('\n')
   }
 ];

@@ -26,13 +26,13 @@ const request = service => `<button class="button" type="button" data-booking-op
 const serviceList = (locale, category) => sharedFrom(homeByLocale[locale], new RegExp(`<ul class="service-list" data-service-list="${category}">[\\s\\S]*?<\\/ul>`));
 const localeCopy = {
   en: {
-    home: 'Home', breadcrumb: 'Breadcrumb', eyebrow: 'Lash & Laid · New Cairo',
+    home: 'Home', breadcrumb: 'Breadcrumb', eyebrow: 'Lash & Laid · Cairo',
     servicesEyebrow: 'Our services', hairTitle: 'Hair services we offer', lashTitle: 'Lash services we offer',
     servicesNote: 'For individual service pricing, timing and preparation, <a href="/contact/">contact us</a>. We will confirm the details for your chosen service.',
     relatedEyebrow: 'From the blog', relatedHeading: 'More reading before your appointment'
   },
   ar: {
-    home: 'الرئيسية', breadcrumb: 'مسار التنقل', eyebrow: 'Lash & Laid · القاهرة الجديدة',
+    home: 'الرئيسية', breadcrumb: 'مسار التنقل', eyebrow: 'Lash & Laid · القاهرة',
     servicesEyebrow: 'خدماتنا', hairTitle: 'خدمات الشعر اللي بنقدمها', lashTitle: 'خدمات الرموش اللي بنقدمها',
     servicesNote: 'لمعرفة سعر كل خدمة ومدة الموعد والتجهيزات، <a href="/ar/contact/">كلمينا</a>. هنأكدلك التفاصيل الخاصة بالخدمة اللي اخترتيها.',
     relatedEyebrow: 'من المدونة', relatedHeading: 'اقري كمان قبل موعدك'
@@ -45,8 +45,8 @@ const serviceMenu = (locale, category) => {
 
 const pages = [
   {
-    slug: 'hair-services', name: 'Hair Services', title: 'Hair Services in New Cairo | Lash & Laid',
-    description: 'Explore frontal installation from EGP 1,500, wig care and customization from EGP 500, and styling from EGP 500 at Lash & Laid in New Cairo.',
+    slug: 'hair-services', name: 'Hair Services', title: 'Hair Services in Cairo | Lash & Laid',
+    description: 'Explore frontal installation from EGP 1,500, wig care and customization from EGP 500, and styling from EGP 500 at Lash & Laid in Cairo.',
     intro: 'From your frontal installation to the final finish, explore hair services with clear starting prices and preparation guidance.',
     image: 'lash-laid-frontal.webp', alt: 'Frontal installation at Lash & Laid',
     content: `<section class="detail-grid" aria-label="Hair services and prices">
@@ -56,22 +56,22 @@ const pages = [
     </section><section class="detail-note"><h2>Choose your next look</h2><p>Prices shown are starting prices. We will confirm the service scope, final price and schedule with you before your appointment.</p><p>Looking for lashes too? Explore <a href="/lash-extensions/">lash extensions</a>, or <a href="/contact/">contact us</a> for help choosing a service.</p><p>This December, <a href="/wig-customization/">send-in wig customization</a> is available without a studio visit.</p></section>`
   },
   {
-    slug: 'lash-extensions', name: 'Lash Extensions', title: 'Lash Extensions in New Cairo | Lash & Laid',
-    description: 'Lash extensions from EGP 1,000 in New Cairo. Explore appointment length, preparation and how to request your preferred lash look at Lash & Laid.',
+    slug: 'lash-extensions', name: 'Lash Extensions', title: 'Lash Extensions in Cairo | Lash & Laid',
+    description: 'Lash extensions from EGP 1,000 in Cairo. Explore appointment length, preparation and how to request your preferred lash look at Lash & Laid.',
     intro: 'Detail-driven lash artistry tailored to your chosen look, with a consultation to agree on the service before your appointment.',
     image: 'lash-laid-lashes.webp', alt: 'Lash extension detail at Lash & Laid',
-    content: `<section class="detail-card" aria-labelledby="lash-details"><p class="eyebrow">From EGP 1,000</p><h2 id="lash-details">Your lash appointment</h2><p>Share the look you have in mind so we can discuss the lash service that suits your preferences. Inspiration photos can be sent directly to us.</p><dl><dt>What is included</dt><dd>Lash artistry tailored to the look agreed with you.</dd><dt>Appointment length</dt><dd>Approximately 2 hours, plus preparation.</dd><dt>Preparation</dt><dd>Allow about 20 minutes for preparation before the service begins. Contact us beforehand for any specific preparation instructions.</dd><dt>Final price</dt><dd>Prices start from EGP 1,000 and are confirmed with your chosen service.</dd></dl>${request('Lash artistry')}</section><section class="detail-note"><h2 id="lash-services">More lash services</h2><p>Alongside lash artistry, our lash service list includes lash extension, lash refill, lash removal and strip lash application. Message us to confirm which service matches your current lashes, the current price and how long to allow.</p><ul class="lash-service-list"><li><strong>Lash extension:</strong> tell us the look you want and we will confirm the service and appointment timing.</li><li><strong>Lash refill:</strong> ask us whether your current lashes are suitable for a refill and when to book.</li><li><strong>Lash removal:</strong> ask us for the price and timing for removing existing lashes.</li><li><strong>Strip lash application:</strong> ask which styles are available and how to prepare.</li></ul><p>Send a photo of your current lashes or your inspiration to us on WhatsApp before your visit so we can advise you.</p><p>New to lash services? Read <a href="/blog/lash-extensions-new-cairo-what-to-expect/">what to expect at your lash appointment</a>.</p></section><section class="detail-note"><h2>Have a question before booking?</h2><p><a href="/contact/">Message Lash &amp; Laid</a> to discuss your preferred look. You can also explore our <a href="/hair-services/">hair services</a>.</p><p>Your request is not an appointment confirmation. We will contact you to agree on the final date and time.</p></section>`
+    content: `<section class="detail-card" aria-labelledby="lash-details"><p class="eyebrow">From EGP 1,000</p><h2 id="lash-details">Your lash appointment</h2><p>Share the look you have in mind so we can discuss the lash service that suits your preferences. Inspiration photos can be sent directly to us.</p><dl><dt>What is included</dt><dd>Lash artistry tailored to the look agreed with you.</dd><dt>Appointment length</dt><dd>Approximately 2 hours, plus preparation.</dd><dt>Preparation</dt><dd>Allow about 20 minutes for preparation before the service begins. Contact us beforehand for any specific preparation instructions.</dd><dt>Final price</dt><dd>Prices start from EGP 1,000 and are confirmed with your chosen service.</dd></dl>${request('Lash artistry')}</section><section class="detail-note"><h2 id="lash-services">More lash services</h2><p>Alongside lash artistry, our lash service list includes lash extension, lash refill, lash removal and strip lash application. Message us to confirm which service matches your current lashes, the current price and how long to allow.</p><ul class="lash-service-list"><li><strong>Lash extension:</strong> tell us the look you want and we will confirm the service and appointment timing.</li><li><strong>Lash refill:</strong> ask us whether your current lashes are suitable for a refill and when to book.</li><li><strong>Lash removal:</strong> ask us for the price and timing for removing existing lashes.</li><li><strong>Strip lash application:</strong> ask which styles are available and how to prepare.</li></ul><p>Send a photo of your current lashes or your inspiration to us on WhatsApp before your visit so we can advise you.</p><p>New to lash services? Read <a href="/blog/lash-extensions-cairo-what-to-expect/">what to expect at your lash appointment</a>.</p></section><section class="detail-note"><h2>Have a question before booking?</h2><p><a href="/contact/">Message Lash &amp; Laid</a> to discuss your preferred look. You can also explore our <a href="/hair-services/">hair services</a>.</p><p>Your request is not an appointment confirmation. We will contact you to agree on the final date and time.</p></section>`
   },
   {
-    slug: 'booking', name: 'Request an Appointment', title: 'Request an Appointment | Lash & Laid New Cairo',
-    description: 'Request a hair or lash appointment at Lash & Laid in New Cairo. Choose a service and preferred date; our team will contact you to confirm the schedule.',
+    slug: 'booking', name: 'Request an Appointment', title: 'Request an Appointment | Lash & Laid Cairo',
+    description: 'Request a hair or lash appointment at Lash & Laid in Cairo. Choose a service and preferred date; our team will contact you to confirm the schedule.',
     intro: 'Choose your service and preferred date. We will contact you to agree on your final appointment date and time. Visits are by appointment only.',
     content: `<section class="detail-card" aria-labelledby="request-title"><h2 id="request-title">Let’s arrange your visit</h2><p>The form asks for your name, WhatsApp number, email address, service and preferred date. All are required.</p>${request('')}<noscript><p>The request form needs JavaScript. You can still <a href="/contact/">contact us directly</a> to arrange a visit.</p></noscript><ol class="request-steps"><li><strong>Choose your service.</strong> Explore <a href="/hair-services/">hair services</a> or <a href="/lash-extensions/">lash extensions</a> before choosing.</li><li><strong>Save your request.</strong> A successful submission displays a thank-you message and your booking reference. Keep the reference for follow-up.</li><li><strong>Wait for confirmation.</strong> We will contact you to agree on the date and time. A saved request does not reserve or confirm an appointment.</li></ol></section><section class="detail-note"><h2>Messaging and privacy</h2><p>After saving, you can open WhatsApp to review a prepared message. Opening WhatsApp does not send it automatically: you must tap Send. You can also message us on Telegram with your booking reference.</p><p>Your contact details are used to review your request and arrange your appointment. We send booking details to our restricted staff tools, including Telegram notifications and email, to arrange your appointment. They are not sold. Campaign labels may be saved with requests for appointment reporting; optional analytics requires a separate choice.</p><p>Need help? <a href="/contact/">Contact Lash &amp; Laid</a>.</p></section>`
   },
   {
-    slug: 'contact', name: 'Contact Us', title: 'Contact Lash & Laid | Hair & Lashes in New Cairo',
-    description: 'Contact Lash & Laid directly on WhatsApp or Telegram for hair and lash services in New Cairo. Ask about services or arrange an appointment.',
-    intro: 'Have a question about your next look? Message our team directly. Based in New Cairo, we welcome clients from across Cairo by appointment.',
+    slug: 'contact', name: 'Contact Us', title: 'Contact Lash & Laid | Hair & Lashes in Cairo',
+    description: 'Contact Lash & Laid directly on WhatsApp or Telegram for hair and lash services in Cairo. Ask about services or arrange an appointment.',
+    intro: 'Have a question about your next look? Message our team directly. Based in Cairo, we welcome clients from across Cairo by appointment.',
     content: `<section class="detail-card" aria-labelledby="contact-options"><h2 id="contact-options">Talk to Lash &amp; Laid</h2><p>Ask about a service, discuss inspiration photos or follow up on an existing request. If you have a booking reference, include it in your message.</p><div class="contact-actions"><a class="button" href="https://wa.me/201092445224" target="_blank" rel="noopener noreferrer">Chat on WhatsApp</a><a class="button" href="https://t.me/lashandlaideg" target="_blank" rel="noopener noreferrer">Chat on Telegram</a></div><p>WhatsApp: +20 109 244 5224<br>Telegram: @lashandlaideg</p><p>Opening either chat does not send a message or confirm an appointment.</p></section><section class="detail-note"><h2>Plan your appointment</h2><p>Explore <a href="/hair-services/">hair services</a> and <a href="/lash-extensions/">lash extensions</a>, then <a href="/booking/">request an appointment</a>. We will agree on the final date and time with you.</p><p>Follow our work on <a href="https://www.instagram.com/lashandlaideg/" target="_blank" rel="noopener noreferrer">Instagram</a>, <a href="https://www.tiktok.com/@lashandlaideg" target="_blank" rel="noopener noreferrer">TikTok</a> and <a href="https://www.facebook.com/profile.php?id=61597364507455" target="_blank" rel="noopener noreferrer">Facebook</a>.</p></section>`
   }
 ];
@@ -94,8 +94,8 @@ const hairGuideOriginal = `<section class="hair-guide" id="frontal-or-closure" a
 const hairGuide = hairGuideOriginal.replaceAll('slide-1.webp', 'slide-1-clean.webp').replace('full-size original', 'full-size image');
 
 const relatedSlugs = {
-  'hair-services': ['frontal-or-closure-new-cairo', 'frontal-installation-what-to-expect', 'wig-care-customization-or-styling'],
-  'lash-extensions': ['lash-extensions-new-cairo-what-to-expect'],
+  'hair-services': ['frontal-or-closure-cairo', 'frontal-installation-what-to-expect', 'wig-care-customization-or-styling'],
+  'lash-extensions': ['lash-extensions-cairo-what-to-expect'],
   'wig-customization': ['wig-care-customization-or-styling']
 };
 
@@ -125,7 +125,7 @@ for (const { locale, page } of allPages) {
   const header = switchLanguage(chrome.header, locale, route);
   const footer = chrome.footer;
   const shareImage = page.image || 'lash-laid-hero.webp';
-  const shareAlt = page.alt || (locale === 'ar' ? 'فن الشعر والرموش من Lash & Laid في القاهرة الجديدة' : 'Lash & Laid hair and lash artistry in New Cairo');
+  const shareAlt = page.alt || (locale === 'ar' ? 'فن الشعر والرموش من Lash & Laid في القاهرة' : 'Lash & Laid hair and lash artistry in Cairo');
   const schema = { '@context': 'https://schema.org', '@graph': [
     { '@type': page.slug === 'contact' ? 'ContactPage' : 'WebPage', '@id': `${url}#webpage`, url, name: page.title, description: page.description, inLanguage: language.htmlLang, isPartOf: {'@id': `${origin}/#website`}, about: {'@id': `${origin}/#business`}, breadcrumb: {'@id': `${url}#breadcrumb`} },
     { '@type': 'BreadcrumbList', '@id': `${url}#breadcrumb`, itemListElement: [ {'@type': 'ListItem', position: 1, name: labels.home, item: localUrl(locale, '/')}, {'@type': 'ListItem', position: 2, name: page.name, item: url} ] }

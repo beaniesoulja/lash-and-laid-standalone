@@ -4,7 +4,7 @@ Updated 18 December 2026 for `lashandlaid.com` (zone ID `f88a6222ca0b9cb4a3552c6
 
 ## Canonical host and redirects
 
-`https://www.lashandlaid.com` is the only indexable host. The redirects are configured in the Cloudflare dashboard and are not stored in this repository. The live rules were verified on 18 December 2026:
+`https://www.lashandlaid.com` is the only indexable host. The host-level redirects are configured in the Cloudflare dashboard and are not stored in this repository. Path-level legacy article redirects (old New Cairo slugs to the current Cairo slugs) are in `public/_redirects`. The live host rules were verified on 18 December 2026:
 
 | Request | Result |
 | --- | --- |

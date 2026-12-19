@@ -29,6 +29,13 @@ Ran URL Inspection for all 22 sitemap URLs from the top field in the `sc-domain:
 - **Sitemap:** `https://www.lashandlaid.com/sitemap.xml` shows **Success**, 22 discovered pages; last read 18 Dec 2026. It was not resubmitted.
 - **Page indexing report:** still shows **last update 14 Dec 2026**, 5 indexed / 3 not indexed. The report lags URL Inspection; recheck after Google refreshes it.
 
+Later on 19 December 2026 the site copy, metadata and schema were changed from New Cairo to Cairo (Arabic: القاهرة الجديدة → القاهرة). Two article slugs were renamed in both languages:
+
+- `/blog/frontal-or-closure-new-cairo/` → `/blog/frontal-or-closure-cairo/`
+- `/blog/lash-extensions-new-cairo-what-to-expect/` → `/blog/lash-extensions-cairo-what-to-expect/`
+
+The old English and Arabic paths return 301 redirects via `public/_redirects`; the current sitemap carries the new Cairo URLs. The URL Inspection run above predates this rename, so check the four renamed canonical article URLs at the 21 Dec check.
+
 ## IndexNow setup
 
 The public verification key is `342ab750c638668f55f7beadc46859d8` and is served at:
@@ -79,6 +86,6 @@ Three scheduled tasks were created in this session on 18 December 2026 (Africa/C
 - **Google Business Profile was rebuilt on 18 Dec and is not yet public.** With explicit user confirmation, both old listings were removed (Google: "2 locations removed"): the old Lash & Laid and Beaniexchange. A new Lash & Laid profile was created at `https://business.google.com/n/10028581853651727999/searchprofile` (verification/store code `15640912684248041768`). It shows **Verification required / NOT PUBLICLY VISIBLE**, and the setup flow reached 100%. Saved details: Beauty Salon; service areas Cairo and New Cairo City, Cairo Governorate, Egypt; daily 10:00-22:00; +20 109 244 5224; `https://www.lashandlaid.com/`; a 617-character description; 13 services (Eyelash extensions, Hairstyling plus custom Lash Extension, Lash Refill, Lash Removal, Strip Lash Application, Frontal Installation, Glueless Frontal Installation, Wig Revamping, Wig Styling, Wig Customization, Wig Maintenance and Send-In Wig Customization). No photos were uploaded; the storefront and photo steps were skipped. "Get verified" asks for the owner's private postal address (hidden from the public; post office boxes are not accepted). We did not enter or invent one, and no verification recording was submitted for the new profile.
 - Yandex index data was still pending when this note was updated; Bing sitemap processing completed with 22 discovered URLs.
 - Google's URL Inspection "Request indexing" quota was exhausted on 18 Dec; on 19 Dec all 22 sitemap URLs already showed "URL is on Google", so no Request indexing was submitted and the quota is still unused. Recheck the Page indexing report after it refreshes (last update 14 Dec).
-- **21 Dec check:** confirm the Google Page indexing report has caught up and run live `site:lashandlaid.com/ar` / Arabic query checks; recheck Bing Site Explorer, Yandex sitemap processing, Brave results, GA4/Meta events and the GBP address blocker.
+- **21 Dec check:** confirm the Google Page indexing report has caught up; check the four renamed Cairo-slug article URLs and that the old New Cairo slugs still 301; run live `site:lashandlaid.com/ar` / Arabic query checks; recheck Bing Site Explorer, Yandex sitemap processing, Brave results, GA4/Meta events and the GBP address blocker.
 - Live headless verification at about 20:20 Cairo confirmed the consent gate, live GA4 collection with `G-N0NTY71K88`, Meta Pixel `1797749635409329` initialized with a PageView event in its `fbq` state, and no console errors or CSP violations. Meta Events Manager had not yet displayed processed activity at the time of writing; its UI allows up to 30 minutes for activity to appear, so the 19/21 Dec check should confirm ingestion.
 - Baidu and other account-gated engines are not verified or submitted.

@@ -1,6 +1,6 @@
 # SEO and content pages
 
-Updated 18 December 2026. This covers the English and Egyptian Arabic release.
+Updated 19 December 2026. This covers the English and Egyptian Arabic release; the public location copy is now Cairo only.
 
 ## Indexable routes
 
@@ -19,6 +19,8 @@ English stays at the original URLs. Arabic mirrors every path under `/ar/` with 
 
 Every page has one `h1`, a unique title and description, a self-referencing absolute canonical, an Open Graph/Twitter image and `index, follow, max-image-preview:large`.
 
+On 19 December 2026, the two location-specific article slugs were renamed from `frontal-or-closure-new-cairo` to `frontal-or-closure-cairo` and from `lash-extensions-new-cairo-what-to-expect` to `lash-extensions-cairo-what-to-expect`. The old English and Arabic paths return 301 redirects via `public/_redirects` (Cloudflare Pages) and `server.mjs` (local preview).
+
 ## Bilingual signals
 
 - Every page lists reciprocal `hreflang="en"`, `hreflang="ar"` and `hreflang="x-default"` links. `x-default` points to the English URL.
@@ -30,7 +32,7 @@ Every page has one `h1`, a unique title and description, a self-referencing abso
 
 ## Structured data
 
-- Homepage: `BeautySalon` (with `addressRegion`, `areaServed` for New Cairo/Cairo/Egypt, offer URLs and `priceSpecification.minPrice` because prices are "from"), plus `WebSite` and `WebPage`. `sameAs` links Instagram, TikTok, Snapchat, WhatsApp, Telegram and the Lash & Laid Facebook Page.
+- Homepage: `BeautySalon` (with `addressLocality` Cairo, `addressRegion`, `areaServed` for Cairo/Egypt, offer URLs and `priceSpecification.minPrice` because prices are "from"), plus `WebSite` and `WebPage`. `sameAs` links Instagram, TikTok, Snapchat, WhatsApp, Telegram and the Lash & Laid Facebook Page.
 - Service pages: `WebPage`/`ContactPage` and `BreadcrumbList`.
 - Journal index: `Blog` with its `BlogPosting` list and `BreadcrumbList`.
 - Articles: `BlogPosting` (headline, image, dates, author, publisher, `mainEntityOfPage`, `wordCount`, `inLanguage`), `WebPage` and a three-item `BreadcrumbList`.

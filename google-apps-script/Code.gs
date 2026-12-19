@@ -253,7 +253,7 @@ function emailShell_(preheader, content, footer, language) {
   const dir = isArabic ? 'rtl' : 'ltr';
   const siteUrl = isArabic ? 'https://www.lashandlaid.com/ar/' : 'https://www.lashandlaid.com/';
   const tagline = isArabic ? 'معيار مختلف للجمال' : 'A DIFFERENT STANDARD OF BEAUTY';
-  const footerPlace = isArabic ? '<span dir="ltr">Lash &amp; Laid</span> &middot; القاهرة الجديدة، مصر' : 'Lash &amp; Laid &middot; New Cairo, Egypt';
+  const footerPlace = isArabic ? '<span dir="ltr">Lash &amp; Laid</span> &middot; القاهرة، مصر' : 'Lash &amp; Laid &middot; Cairo, Egypt';
   const websiteLabel = isArabic ? 'شوفي موقعنا' : 'Visit our website';
   return '<!doctype html><html lang="' + lang + '" dir="' + dir + '"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">' +
     '<meta name="x-apple-disable-message-reformatting"><title>Lash &amp; Laid</title>' +

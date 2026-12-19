@@ -42,7 +42,7 @@ export function socialImageUrl(image = 'lash-laid-hero.webp') {
 export function socialMetaTags({ title, description, url, image = 'lash-laid-hero.webp', imageAlt, type = 'website', locale = 'en' }) {
   const lang = locales[locale];
   const shareUrl = socialImageUrl(image);
-  const alt = escapeHtml(imageAlt || 'Lash & Laid hair and lash studio in New Cairo');
+  const alt = escapeHtml(imageAlt || 'Lash & Laid hair and lash studio in Cairo');
   return [
     `<meta property="og:type" content="${type}">`,
     '<meta property="og:site_name" content="Lash &amp; Laid">',

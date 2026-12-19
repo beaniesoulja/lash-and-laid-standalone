@@ -10,6 +10,12 @@ const port = Number(process.env.PORT || 3000);
 const host = process.env.HOST || '127.0.0.1';
 const canonicalOrigin = 'https://www.lashandlaid.com';
 const redirectHosts = new Set(['lashandlaid.com', 'lash-and-laid-standalone.pages.dev']);
+const legacyArticleRedirects = new Map([
+  ['/blog/frontal-or-closure-new-cairo', '/blog/frontal-or-closure-cairo/'],
+  ['/blog/lash-extensions-new-cairo-what-to-expect', '/blog/lash-extensions-cairo-what-to-expect/'],
+  ['/ar/blog/frontal-or-closure-new-cairo', '/ar/blog/frontal-or-closure-cairo/'],
+  ['/ar/blog/lash-extensions-new-cairo-what-to-expect', '/ar/blog/lash-extensions-cairo-what-to-expect/']
+]);
 
 const contentTypes = {
   '.html': 'text/html; charset=utf-8',
@@ -90,6 +96,12 @@ const server = createServer((request, response) => {
   }
   if (redirectHosts.has(url.hostname.toLowerCase())) {
     response.writeHead(301, { Location: `${canonicalOrigin}${url.pathname}${url.search}` });
+    response.end();
+    return;
+  }
+  const legacyTarget = legacyArticleRedirects.get(url.pathname.replace(/\/+$/, '') || '/');
+  if (legacyTarget) {
+    response.writeHead(301, { Location: `${legacyTarget}${url.search}` });
     response.end();
     return;
   }
