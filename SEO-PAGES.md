@@ -1,6 +1,6 @@
 # SEO and content pages
 
-Updated 19 December 2026. This covers the English and Egyptian Arabic release; the public location copy is now Cairo only.
+Updated 19 December 2026. This covers the English and Egyptian Arabic release; the public location copy now says Cairo.
 
 ## Indexable routes
 
