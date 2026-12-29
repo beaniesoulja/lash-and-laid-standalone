@@ -56,7 +56,7 @@ function isPlausibleEmail(value: string) {
   return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
 }
 
-function isAllowedDate(value: string) {
+function isAllowedDate(value: string, service: string) {
   if (!DATE_PATTERN.test(value)) return false;
   const requested = new Date(`${value}T00:00:00Z`);
   if (Number.isNaN(requested.getTime()) || requested.toISOString().slice(0, 10) !== value) return false;
@@ -65,6 +65,7 @@ function isAllowedDate(value: string) {
   const today = new Date(`${part('year')}-${part('month')}-${part('day')}T00:00:00Z`);
   const lastDay = new Date(today);
   lastDay.setUTCDate(lastDay.getUTCDate() + 90);
+  if (service === 'Wig care & customization') today.setUTCDate(today.getUTCDate() + 1);
   return requested >= today && requested <= lastDay;
 }
 
@@ -168,7 +169,7 @@ export default { async fetch(request: Request, env: any, ctx: any) {
 
     const fullName = textValue(form, "fullName", 120);
     const whatsappNumber = textValue(form, "phone", 40);
-    const email = textValue(form, "email", 254);
+    const email = String(form.get("email") ?? "").trim();
     const service = textValue(form, "service", 120);
     const preferredDate = textValue(form, "date", 10);
     const sourceValue = textValue(form, "source", 20);
@@ -184,9 +185,9 @@ export default { async fetch(request: Request, env: any, ctx: any) {
 
     if (fullName.length < 2) return respond({ ok: false, error: "Please enter your full name" }, 400);
     if (!isPlausiblePhone(whatsappNumber)) return respond({ ok: false, error: "Please enter a valid WhatsApp number" }, 400);
-    if (!isPlausibleEmail(email)) return respond({ ok: false, error: "Please enter a valid email address" }, 400);
+    if (email.length > 254 || !isPlausibleEmail(email)) return respond({ ok: false, error: "Please enter a valid email address" }, 400);
     if (service.length < 2) return respond({ ok: false, error: "Please choose a service" }, 400);
-    if (!isAllowedDate(preferredDate)) return respond({ ok: false, error: "Please choose a date within the next 90 days" }, 400);
+    if (!isAllowedDate(preferredDate, service)) return respond({ ok: false, error: "Please choose a date within the next 90 days" }, 400);
     if (!consent) return respond({ ok: false, error: "Please confirm the appointment request" }, 400);
     if (photos.length > MAX_FILES) return respond({ ok: false, error: "Please choose no more than 3 photos" }, 400);
     for (const photo of photos) {
@@ -195,19 +196,37 @@ export default { async fetch(request: Request, env: any, ctx: any) {
       }
     }
 
-    const bookingId = crypto.randomUUID();
+    // Current clients reuse a UUID after a lost response. Legacy callers omit it.
+    const requestId = String(form.get('requestId') || '');
+    if (requestId && !/^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/i.test(requestId)) {
+      return respond({ ok: false, error: "Invalid request identifier" }, 400);
+    }
+    const bookingId = requestId || crypto.randomUUID();
     const createdAt = new Date().toISOString();
     const dateParts = new Intl.DateTimeFormat('en', { timeZone: 'Africa/Cairo', year: '2-digit', month: '2-digit', day: '2-digit' }).formatToParts(new Date());
     const day = ['year','month','day'].map(type => dateParts.find(p => p.type === type)!.value).join('');
     // D1 batch commits the counter and booking together, so concurrent requests cannot share a reference.
     const saved = await env.DB.batch([
-      env.DB.prepare("UPDATE booking_sequence SET value=value+1 WHERE id=1"),
+      env.DB.prepare("UPDATE booking_sequence SET value=value+1 WHERE id=1 AND NOT EXISTS (SELECT 1 FROM bookings WHERE id=?)").bind(bookingId),
       env.DB.prepare(`INSERT INTO bookings (id,reference,created_at,updated_at,source,full_name,whatsapp_number,email,service,preferred_date,photo_count,consent_at,campaign_source,campaign_medium,campaign_name,campaign_content,campaign_term)
-        SELECT ?, 'LL-' || ? || '-' || printf('%04d',value), ?,?,?,?,?,?,?,?,?,?,?,?,?,?,? FROM booking_sequence WHERE id=1
-        RETURNING id,reference,created_at`).bind(bookingId,day,createdAt,createdAt,source,fullName,whatsappNumber,email||null,service,preferredDate,photos.length,createdAt,campaignSource,campaignMedium,campaignName,campaignContent,campaignTerm)
+        SELECT ?, 'LL-' || ? || '-' || printf('%04d',value), ?,?,?,?,?,?,?,?,?,?,?,?,?,?,? FROM booking_sequence WHERE id=1 AND NOT EXISTS (SELECT 1 FROM bookings WHERE id=?)
+        RETURNING id,reference,created_at`).bind(bookingId,day,createdAt,createdAt,source,fullName,whatsappNumber,email||null,service,preferredDate,photos.length,createdAt,campaignSource,campaignMedium,campaignName,campaignContent,campaignTerm,bookingId),
+      env.DB.prepare(`SELECT reference, google_status, telegram_status,
+        json_extract(payload, '$.photoUploadWarning') AS photo_warning
+        FROM bookings LEFT JOIN booking_notifications ON bookings.id=booking_notifications.booking_id
+        WHERE bookings.id=? AND full_name=? AND whatsapp_number=?
+        AND email=? AND service=? AND preferred_date=? AND source=? AND photo_count=?`)
+        .bind(bookingId,fullName,whatsappNumber,email,service,preferredDate,source,photos.length)
     ]);
     const booking = saved[1].results[0];
-    if (!booking) throw new Error("Booking could not be created");
+    if (!booking) {
+      const prior = saved[2].results[0];
+      if (!prior) return respond({ ok: false, error: "Request identifier already used" }, 409);
+      const needsFollowUp = !prior.google_status || prior.google_status === 'failed' || prior.telegram_status === 'failed';
+      const warningCode = needsFollowUp ? 'notification' : prior.photo_warning ? 'photo' : null;
+      return respond({ ok: true, bookingReference: prior.reference,
+        ...(warningCode ? { warningCode, warning: 'Please contact us with your reference.' } : {}) });
+    }
     savedBooking = booking;
 
     const photoLinks: string[] = [];
@@ -291,12 +310,12 @@ export default { async fetch(request: Request, env: any, ctx: any) {
     return respond({
       ok: true,
       bookingReference: booking.reference,
-      ...(photoUploadWarning ? { warning: "Your request was saved, but a photo upload needs attention." } : {}),
+      ...(photoUploadWarning ? { warningCode: "photo", warning: "Your request was saved, but a photo upload needs attention." } : {}),
     }, photoUploadWarning ? 202 : 201);
   } catch (error) {
     if (savedBooking) {
       await env.DB.prepare("UPDATE bookings SET staff_notes=coalesce(staff_notes,'') || ' Notification setup needs attention.' WHERE id=?").bind(savedBooking.id).run().catch(() => {});
-      return respond({ ok: true, bookingReference: savedBooking.reference, warning: "Your request was saved. Please contact us with your reference to confirm the details." }, 202);
+      return respond({ ok: true, bookingReference: savedBooking.reference, warningCode: "notification", warning: "Your request was saved. Please contact us with your reference to confirm the details." }, 202);
     }
     if (error instanceof RangeError) return respond({ ok: false, error: "Photos must be no larger than 10 MB each, up to 3 photos." }, 413);
     console.error("Booking submission failed");

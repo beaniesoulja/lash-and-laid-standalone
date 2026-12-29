@@ -31,7 +31,7 @@ function doPost(e) {
     const reference = clean_(payload.bookingReference, 40);
     const fullName = clean_(payload.fullName, 120);
     const whatsapp = clean_(payload.whatsapp, 50);
-    const email = clean_(payload.email, 160);
+    const email = String(payload.email || '').trim();
     const service = clean_(payload.service, 120);
     const requestedDate = clean_(payload.requestedDate, 20);
     const recordId = clean_(payload.recordId, 80);
@@ -46,47 +46,72 @@ function doPost(e) {
       return clean_(value, 1000);
     }) : [];
 
-    if (!reference || !fullName || !whatsapp || !service || !/^\d{4}-\d{2}-\d{2}$/.test(requestedDate)) {
+    if (email.length > 254 || !reference || !fullName || !whatsapp || !service || !/^\d{4}-\d{2}-\d{2}$/.test(requestedDate)) {
       return json_({ ok: false, error: 'Missing or invalid booking fields' });
     }
 
     const sheet = SpreadsheetApp.openById(CONFIG.spreadsheetId).getSheetByName(CONFIG.sheetName);
     if (!sheet) throw new Error('Bookings sheet was not found');
-    if (sheet.getMaxColumns() < 19) sheet.insertColumnsAfter(sheet.getMaxColumns(), 19 - sheet.getMaxColumns());
+    if (sheet.getMaxColumns() < 21) sheet.insertColumnsAfter(sheet.getMaxColumns(), 21 - sheet.getMaxColumns());
+    const deliveryHeaders = sheet.getRange('T5:U5');
+    const labels = ['Staff email', 'Customer email'];
+    const current = deliveryHeaders.getValues()[0];
+    if (current.every(value => !value)) deliveryHeaders.setValues([labels]);
+    else if (current.some((value, i) => value !== labels[i])) throw new Error('Booking delivery columns are occupied');
     const campaignHeaders = sheet.getRange('O5:S5');
     if (campaignHeaders.getValues()[0].every(function (value) { return !value; })) {
       campaignHeaders.setValues([['UTM source', 'UTM medium', 'UTM campaign', 'UTM content', 'UTM term']]);
     }
 
     const duplicate = sheet.getRange('A6:A').createTextFinder(reference).matchEntireCell(true).findNext();
-    if (duplicate) return json_({ ok: true, duplicate: true, bookingReference: reference });
 
     const submittedAt = payload.submittedAt ? new Date(payload.submittedAt) : new Date();
     const requestedAt = new Date(requestedDate + 'T12:00:00');
-    sheet.appendRow([
-      reference,
-      submittedAt,
-      fullName,
-      whatsapp,
-      email,
-      service,
-      requestedAt,
-      photos[0] || '',
-      photos[1] || '',
-      photos[2] || '',
-      'New',
-      '',
-      source,
-      recordId,
-      campaignSource,
-      campaignMedium,
-      campaignName,
-      campaignContent,
-      campaignTerm
-    ].map(function (cell) {
-      // Every string crosses the spreadsheet boundary as data, never a formula.
-      return typeof cell === 'string' ? safeSheetText_(cell, cell.length) : cell;
-    }));
+    if (!duplicate) {
+      sheet.appendRow([
+        reference,
+        submittedAt,
+        fullName,
+        whatsapp,
+        email,
+        service,
+        requestedAt,
+        photos[0] || '',
+        photos[1] || '',
+        photos[2] || '',
+        'New',
+        '',
+        source,
+        recordId,
+        campaignSource,
+        campaignMedium,
+        campaignName,
+        campaignContent,
+        campaignTerm,
+        'pending',
+        isValidEmail_(email) ? 'pending' : 'skipped'
+      ].map(function (cell) {
+        // Every string crosses the spreadsheet boundary as data, never a formula.
+        return typeof cell === 'string' ? safeSheetText_(cell, cell.length) : cell;
+      }));
+    }
+    const saved = duplicate || sheet.getRange('A6:A').createTextFinder(reference).matchEntireCell(true).findNext();
+    if (!saved) throw new Error('Booking row not found');
+    const row = saved.getRow();
+    const delivery = sheet.getRange(row, 20, 1, 2);
+    const [status] = delivery.getValues();
+    // Old rows predate delivery tracking. Never resend historical emails automatically.
+    if (duplicate && !status[0] && !status[1]) {
+      return json_({ ok: false, error: 'Historical email status unknown' });
+    }
+    function deliver(index, message) {
+      if (status[index] === 'accepted' || status[index] === 'skipped') return;
+      message.idempotencyKey = 'booking/' + reference + (index ? '/customer' : '/staff');
+      sendTransactionalEmail_(message);
+      status[index] = 'accepted';
+      delivery.setValues([status]);
+      SpreadsheetApp.flush();
+    }
 
     const emailContent = buildBookingEmail_({
       reference: reference,
@@ -101,7 +126,7 @@ function doPost(e) {
       language: language
     });
 
-    sendTransactionalEmail_({
+    deliver(0, {
       to: CONFIG.notifyEmail,
       subject: 'New Lash & Laid booking request: ' + reference,
       body: emailContent.plainText,
@@ -119,7 +144,7 @@ function doPost(e) {
         email: email,
         language: language
       });
-      sendTransactionalEmail_({
+      deliver(1, {
         to: email,
         replyTo: CONFIG.notifyEmail,
         subject: customerEmail.subject,
@@ -129,6 +154,7 @@ function doPost(e) {
       });
     }
 
+    if (status.includes('pending')) throw new Error('Incomplete email delivery');
     return json_({ ok: true, bookingReference: reference });
   } catch (error) {
     console.error(error);
@@ -226,23 +252,23 @@ function buildCustomerEmailAr_(booking) {
   const content = emailIntro_('طلب حجزك', 'لوكك الجاي يبدأ من هنا.',
     'شكرًا يا ' + firstName + ' إنك اخترتي Lash & Laid. وصلنا طلب حجزك، وإحنا مستنيين نشوفك.', 'ar') +
     emailSummary_('تفاصيل طلب حجزك', customerSummaryFields_(booking, 'ar'), true) +
-    emailSection_('إيه اللي هيحصل بعد كده؟', '<p style="margin:0 0 14px;">فريقنا هيراجع المواعيد المتاحة وهيكلمك قريب على واتساب عشان نتفق على تاريخ ووقت يناسبك.</p>' +
-      '<p style="margin:0;"><strong style="color:#450c2e;">موعدك لسه مش مؤكد.</strong> إحنا هنأكد معاكي الميعاد النهائي شخصيًا.</p>') +
-    emailSection_('عندك سؤال أو لوك في بالك؟', '<p style="margin:0 0 22px;">ابعتيلنا رسالة أو ابعتي صور الإلهام بتاعتك. اكتبي رقم الحجز عشان نلاقي طلبك.</p>' +
+    emailSection_('إيه اللي هيحصل بعد كده؟', '<p style="margin:0 0 14px;">هنشوف المواعيد المتاحة ونكلمك قريب على واتساب عشان نتفق على اليوم والساعة.</p>' +
+      '<p style="margin:0;"><strong style="color:#450c2e;">لسه هنأكد الميعاد معاكي.</strong> استني تأكيدنا قبل ما تيجي الاستوديو.</p>') +
+    emailSection_('عندك سؤال أو لوك في بالك؟', '<p style="margin:0 0 22px;">ابعتيلنا سؤالك أو صور للّوك اللي في بالك على واتساب. واكتبي رقم الحجز عشان نلاقي طلبك بسهولة.</p>' +
       emailButton_(whatsappUrl, 'كلمينا على واتساب')) +
     '<tr><td class="email-pad" style="padding:0 40px 36px;font:15px/25px Tahoma,Arial,sans-serif;color:#62535c;">بكل حب،<br><strong style="color:#450c2e;">فريق Lash &amp; Laid</strong></td></tr>';
   const fields = customerSummaryFields_(booking, 'ar');
   return {
     subject: 'استلمنا طلب حجزك في Lash & Laid: ' + booking.reference,
     html: emailShell_('شكرًا يا ' + firstName + '. وصلنا طلب حجزك في Lash & Laid.', content,
-      'ده إيميل تلقائي، والردود مش بتتراجع. لو محتاجة مساعدة، كلمينا على واتساب.', 'ar'),
+      'الإيميل ده بيتبعت تلقائي، ومش بنتابع الردود عليه. لو محتاجة مساعدة، كلمينا على واتساب.', 'ar'),
     plainText: ['أهلاً ' + firstName + '،', '', 'شكرًا إنك اخترتي Lash & Laid. وصلنا طلب حجزك.',
       ...fields.map(function (field) {
         const value = field[2] ? '\u2066' + field[1] + '\u2069' : field[1];
         return field[0] + ': ' + value;
       }), '',
-      'فريقنا هيراجع المواعيد المتاحة وهيكلمك قريب على واتساب عشان نتفق على التاريخ والوقت النهائي. موعدك لسه مش مؤكد.',
-      '', 'ده إيميل تلقائي، والردود مش بتتراجع. عندك سؤال أو صور إلهام؟ كلمينا على واتساب:  ' + whatsappUrl, '', 'بكل حب،', 'فريق Lash & Laid'].join('\n')
+      'هنشوف المواعيد المتاحة ونكلمك قريب على واتساب عشان نتفق على اليوم والساعة. لسه هنأكد الميعاد معاكي.',
+      '', 'الإيميل ده بيتبعت تلقائي، ومش بنتابع الردود عليه. عندك سؤال أو صور للّوك اللي في بالك؟ كلمينا على واتساب:  ' + whatsappUrl, '', 'بكل حب،', 'فريق Lash & Laid'].join('\n')
   };
 }
 
@@ -367,50 +393,52 @@ function safeEqual_(left, right) {
 }
 
 function sendTransactionalEmail_(message) {
-  const properties = PropertiesService.getScriptProperties();
-  const apiKey = properties.getProperty('RESEND_API_KEY');
-  const fromEmail = properties.getProperty('RESEND_FROM_EMAIL') || 'noreply@lashandlaid.com';
+  const properties = PropertiesService.getScriptProperties();
+  const apiKey = properties.getProperty('RESEND_API_KEY');
+  const fromEmail = properties.getProperty('RESEND_FROM_EMAIL') || 'noreply@lashandlaid.com';
 
-  if (!apiKey) throw new Error('RESEND_API_KEY is not configured');
+  if (!apiKey) throw new Error('RESEND_API_KEY is not configured');
 
-  const payload = {
-    from: (message.name || 'Lash & Laid') + ' <' + fromEmail + '>',
-    to: [message.to],
-    subject: message.subject,
-    text: message.body,
-    html: message.htmlBody
-  };
+  const payload = {
+    from: (message.name || 'Lash & Laid') + ' <' + fromEmail + '>',
+    to: [message.to],
+    subject: message.subject,
+    text: message.body,
+    html: message.htmlBody
+  };
 
-  const response = UrlFetchApp.fetch('https://api.resend.com/emails', {
-    method: 'post',
-    contentType: 'application/json',
-    headers: {
-      Authorization: 'Bearer ' + apiKey
-    },
-    payload: JSON.stringify(payload),
-    muteHttpExceptions: true
-  });
+  if (message.replyTo) payload.reply_to = message.replyTo;
+  const headers = { Authorization: 'Bearer ' + apiKey };
+  if (message.idempotencyKey) headers['Idempotency-Key'] = message.idempotencyKey;
 
-  const status = response.getResponseCode();
-  if (status < 200 || status >= 300) {
-    throw new Error('Resend email failed (' + status + '): ' + response.getContentText());
-  }
+  const response = UrlFetchApp.fetch('https://api.resend.com/emails', {
+    method: 'post',
+    contentType: 'application/json',
+    headers: headers,
+    payload: JSON.stringify(payload),
+    muteHttpExceptions: true
+  });
+
+  const status = response.getResponseCode();
+  if (status < 200 || status >= 300) {
+    throw new Error('Resend email failed (' + status + '): ' + response.getContentText());
+  }
 }
 
 function testTransactionalEmail() {
-  sendTransactionalEmail_({
-    to: CONFIG.notifyEmail,
-    subject: 'Lash & Laid email delivery test',
-    body: 'Your noreply email delivery is working. This automated test was sent through the live Lash & Laid email provider. Replies are not monitored; customers should use WhatsApp for assistance.',
-    htmlBody: emailShell_(
-      'Lash & Laid email delivery test',
-      emailIntro_('EMAIL DELIVERY TEST', 'Your noreply email is working.', 'This message confirms that Lash & Laid can send branded booking emails from noreply@lashandlaid.com.') +
-      emailSection_('Delivery confirmed', '<p style="margin:0;">The sending domain, private API key, and Google Apps Script integration are connected correctly.</p>') +
-      emailSection_('Customer contact', '<p style="margin:0;">This is an automated address and replies are not monitored. Customers should contact Lash & Laid through WhatsApp.</p>'),
-      'Automated test from Lash &amp; Laid. Replies are not monitored.'
-    ),
-    name: 'Lash & Laid'
-  });
+  sendTransactionalEmail_({
+    to: CONFIG.notifyEmail,
+    subject: 'Lash & Laid email delivery test',
+    body: 'Your noreply email delivery is working. This automated test was sent through the live Lash & Laid email provider. Replies are not monitored; customers should use WhatsApp for assistance.',
+    htmlBody: emailShell_(
+      'Lash & Laid email delivery test',
+      emailIntro_('EMAIL DELIVERY TEST', 'Your noreply email is working.', 'This message confirms that Lash & Laid can send branded booking emails from noreply@lashandlaid.com.') +
+      emailSection_('Delivery confirmed', '<p style="margin:0;">The sending domain, private API key, and Google Apps Script integration are connected correctly.</p>') +
+      emailSection_('Customer contact', '<p style="margin:0;">This is an automated address and replies are not monitored. Customers should contact Lash & Laid through WhatsApp.</p>'),
+      'Automated test from Lash &amp; Laid. Replies are not monitored.'
+    ),
+    name: 'Lash & Laid'
+  });
 }
 
 function json_(value) {

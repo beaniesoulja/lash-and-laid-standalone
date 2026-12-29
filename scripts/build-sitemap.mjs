@@ -17,6 +17,7 @@ if (blogPosts.map(post => post.slug).join() !== blogPostsAr.map(post => post.slu
 const arabicDates = new Map(blogPostsAr.map(post => [post.slug, post.updatedAt]));
 const latest = posts => posts.map(post => post.updatedAt).sort().at(-1);
 const lastmod = new Map([
+  ...staticRoutes.map(route => [`/ar${route}`, '2026-12-29']),
   ['/blog/', latest(blogPosts)],
   ['/ar/blog/', latest(blogPostsAr)],
   ...blogPosts.flatMap(post => [

@@ -1,11 +1,11 @@
 (() => {
   const isArabic = document.documentElement.lang === 'ar';
   const text = isArabic ? {
-    loadError: 'أداة كود الدولة مش اشتغلت. اعمل refresh للصفحة.',
+    loadError: 'مش قادرين نحمّل أكواد الدول دلوقتي. جرّبي تفتحي الصفحة تاني.',
     countryCode: 'كود الدولة:',
-    found: count => `${count} نتيجة. اختاري من القائمة أو استخدمي الأسهم وEnter.`,
-    notFound: 'مفيش دولة بالاسم أو كود الاتصال ده. جرّبي اسم الدولة أو كود الاتصال.',
-    invalid: 'اكتبي رقم صحيح للدولة اللي اخترتيها، أو الصقي الرقم كامل وهو بيبدأ بـ +.'
+    found: count => `${count} نتيجة. اختاري بلدك من القايمة، أو استخدمي الأسهم ودوسي على زر الإدخال.`,
+    notFound: 'مفيش دولة بالاسم أو كود الاتصال ده. جرّبي تكتبي اسم البلد أو كودها.',
+    invalid: 'راجعي رقمك وكود البلد، أو اكتبي الرقم كامل بعلامة + في الأول.'
   } : {
     loadError: 'The country-code tool could not load. Please reload the page.',
     countryCode: 'Country code:',

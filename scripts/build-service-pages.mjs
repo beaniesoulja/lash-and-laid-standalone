@@ -34,8 +34,8 @@ const localeCopy = {
   ar: {
     home: 'الرئيسية', breadcrumb: 'مسار التنقل', eyebrow: 'Lash & Laid · القاهرة',
     servicesEyebrow: 'خدماتنا', hairTitle: 'خدمات الشعر اللي بنقدمها', lashTitle: 'خدمات الرموش اللي بنقدمها',
-    servicesNote: 'لمعرفة سعر كل خدمة ومدة الموعد والتجهيزات، <a href="/ar/contact/">كلمينا</a>. هنأكدلك التفاصيل الخاصة بالخدمة اللي اخترتيها.',
-    relatedEyebrow: 'من المدونة', relatedHeading: 'اقري كمان قبل موعدك'
+    servicesNote: 'عايزة تعرفي السعر والمدة وتجهزي إزاي؟ <a href="/ar/contact/">كلمينا</a>. هنقولك كل التفاصيل على حسب الخدمة اللي تختاريها.',
+    relatedEyebrow: 'من المدونة', relatedHeading: 'قبل ما تيجي، اقري كمان'
   }
 };
 const serviceMenu = (locale, category) => {

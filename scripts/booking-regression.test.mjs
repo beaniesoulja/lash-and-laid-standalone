@@ -12,11 +12,22 @@ const source = readFileSync(new URL('google-apps-script/Code.gs', root), 'utf8')
 function receiver(payload) {
   let row;
   const emails = [];
-  const sheet = { getMaxColumns: () => 19, getRange: () => ({ getValues: () => [['existing']], createTextFinder: () => ({ matchEntireCell: () => ({ findNext: () => null }) }) }), appendRow: value => { row = value; } };
+  const sheet = {
+    getMaxColumns: () => 21,
+    getRange: key => ({
+      getValues: () => key === 'T5:U5' ? [['Staff email','Customer email']] :
+        typeof key === 'number' ? [row.slice(19)] : [['existing']],
+      setValues: ([values]) => row.splice(19,2,...values),
+      createTextFinder: ref => ({matchEntireCell: () => ({
+        findNext: () => row?.[0] === ref ? {getRow: () => 6} : null
+      })})
+    }),
+    appendRow: value => { row = value; }
+  };
   const context = vm.createContext({
     Date, console, LockService: { getScriptLock: () => ({ waitLock() {}, releaseLock() {} }) },
     PropertiesService: { getScriptProperties: () => ({ getProperty: () => 'test-secret' }) },
-    SpreadsheetApp: { openById: () => ({ getSheetByName: () => sheet }) },
+    SpreadsheetApp: { flush() {}, openById: () => ({ getSheetByName: () => sheet }) },
     UrlFetchApp: { fetch: (url, options) => {
       assert.equal(url, 'https://api.resend.com/emails');
       assert.equal(options.headers.Authorization, 'Bearer test-secret');
@@ -37,7 +48,8 @@ test('spreadsheet neutralizes all formula-like customer fields at the row bounda
     const { row, response } = receiver({ fullName: value, service: value, source: value, campaignSource: value });
     assert.equal(response.ok, true);
     for (const i of [2, 5, 12, 14]) assert.equal(row[i][0], "'");
-    assert.equal(row.length, 19);
+    assert.equal(row.length, 21);
+    assert.deepEqual(Array.from(row.slice(19)), ['accepted','accepted']);
     assert.ok(row[1] instanceof Date && row[6] instanceof Date);
   }
 });
@@ -73,7 +85,7 @@ test('Arabic submissions send the customer an RTL Egyptian Arabic email with eve
   for (const value of ['الاسم: Test Customer', 'الخدمة: فن الرموش', 'التاريخ اللي يناسبك: الخميس، 15 أكتوبر 2026', 'رقم واتساب: \u2066+20 101 234 5678\u2069', 'رقم الحجز: \u2066LL-TEST\u2069']) {
     assert.ok(emails[1].body.includes(value), `Arabic customer email includes ${value}`);
   }
-  assert.ok(emails[1].body.includes('موعدك لسه مش مؤكد.'));
+  assert.ok(emails[1].body.includes('لسه هنأكد الميعاد معاكي.'));
   assert.ok(!emails[1].body.includes('Preferred date:'));
 });
 test('customer email defaults to English and renders the known Arabic service labels consistently', () => {

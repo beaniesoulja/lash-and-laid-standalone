@@ -29,3 +29,9 @@ On 2026-12-18 the **Lash & Laid Booking Receiver** project was transferred from 
 Because the web app executes as its owner, `beanie.m4a@gmail.com` must also be able to edit the private **Lash & Laid Booking Tracker** spreadsheet. The sheet is still owned by `lashandlaid@gmail.com` and is shared with `beanie.m4a@gmail.com` as Editor. Keep that access when changing either account. The staff inbox remains `lashandlaid@gmail.com`.
 
 The 2026-12-18 live verification used a labelled Arabic request, `LL-261218-1016`: both D1 notification statuses were `sent`, the tracker row was appended, the Arabic customer email arrived at the test address, and the English staff email showed `Language: Arabic`. The test rows were removed from D1 and the tracker after verification; an earlier failed test row is covered by the same local-only backup.
+
+## Delivery retries
+
+Before publishing this revision, verify that tracker columns T and U are available for staff and customer email status. The receiver sets their row 5 headings and refuses to replace unrelated headings. New rows start with pending status. Each successful provider response changes the corresponding status to accepted. This records provider acceptance only. A retry uses the same booking reference and skips accepted messages. Historical rows with no status require manual review. WhatsApp remains the recommended support channel. Customer email replies route to CONFIG.notifyEmail.
+
+Run `npm test` with Node 24+ to exercise the Worker and receiver locally. Run `npm run test:browser` after `npm ci` with Chrome installed for the English and Arabic booking flows. Both suites simulate external delivery.

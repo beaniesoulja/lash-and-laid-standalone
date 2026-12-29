@@ -24,8 +24,8 @@ const copy = {
   },
   ar: {
     home: 'الرئيسية', blog: 'المدونة', hubHeading: 'مدونة Lash & Laid',
-    journalEyebrow: 'مدونة Lash & Laid', journalHeading: 'قبل ما تحجزي،<br>اقري شوية.',
-    allGuides: 'شوفي كل المقالات', readGuide: 'اقري الدليل', minRead: 'دقايق قراءة',
+    journalEyebrow: 'مدونة Lash & Laid', journalHeading: 'نصايح ليكي<br>قبل ما تحجزي',
+    allGuides: 'شوفي كل المقالات', readGuide: 'اقري المقال', minRead: 'دقايق قراءة',
     keyTakeaways: 'أهم النقط', inThisGuide: 'في المقال ده',
     more: 'اقري كمان من المدونة', browseAll: 'شوفي كل المقالات',
     openMenu: 'قائمة المدونة'
@@ -163,7 +163,7 @@ function renderArticle(locale, chrome, post) {
   const footer = chrome.footer;
   const schema = articleSchema(locale, post);
   const headings = [...post.body.matchAll(/<h2\b[^>]*\bid="([^"]+)"[^>]*>([\s\S]*?)<\/h2>/g)]
-    .map(match => ({ id: match[1], text: stripMarkup(match[2]) }));
+    .map(match => ({ id: match[1], text: stripMarkup(match[2].replaceAll('&amp;', '&')) }));
   const toc = headings.length ? `<nav class="article-toc" aria-labelledby="article-toc-title"><h2 id="article-toc-title">${labels.inThisGuide}</h2><ol>${headings.map(h => `<li><a href="#${escapeHtml(h.id)}">${escapeHtml(h.text)}</a></li>`).join('')}</ol></nav>` : '';
   const others = content[locale].posts.filter(item => item.slug !== post.slug).slice(0, 3);
   const articleHead = head(locale, route, {

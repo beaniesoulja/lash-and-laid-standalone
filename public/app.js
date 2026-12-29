@@ -2,19 +2,19 @@ const isArabic = document.documentElement.lang.startsWith('ar');
 const strings = isArabic ? {
   menuOpen: 'افتحي القائمة',
   menuClose: 'اقفلي القائمة',
-  required: 'كملي كل الحقول المطلوبة، بما فيها تأكيد طلب الموعد، وبعدين اضغطي إرسال تاني.',
+  required: 'كمّلي البيانات المطلوبة وعلّمي على مربع الموافقة، وبعدين ابعتي الطلب تاني.',
   saving: 'بنحفظ طلبك…',
   savingStatus: 'بنحفظ طلب الحجز بتاعك بأمان.',
-  save: 'احفظي طلب الحجز',
+  save: 'ابعتي طلب الحجز',
   genericError: 'مقدرناش نأكد طلبك. كلمينا قبل ما تحاولي تاني.',
-  uncertainError: 'مقدرناش نتأكد إن طلبك اتحفظ ولا لأ. كلمينا قبل ما تبعتي تاني.',
-  warningPhoto: 'طلبك اتحفظ، بس فيه مشكلة في رفع الصور الاختيارية. ابعتيلنا صور الإلهام على طول.',
-  chooseDate: 'اختاري تاريخ الموعد.',
+  uncertainError: 'مش متأكدين طلبك وصل ولا لأ. كلمينا قبل ما تبعتيه تاني.',
+  warningPhoto: 'طلبك اتسجّل، بس الصور موصلتش. ابعتيهالنا على واتساب.',
+  chooseDate: 'اختاري اليوم اللي يناسبك.',
   datePlaceholder: 'اختاري التاريخ',
   dateOpen: 'افتحي التقويم',
   previousMonth: 'الشهر السابق',
   nextMonth: 'الشهر التالي',
-  calendarLabel: 'اختاري تاريخ الموعد',
+  calendarLabel: 'اختاري اليوم اللي يناسبك',
   weekdays: ['السبت', 'الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة'],
   weekStartsOn: 6,
   dateLocale: 'ar-EG-u-nu-latn'
@@ -41,10 +41,10 @@ const strings = isArabic ? {
 const serverErrorTextAr = {
   'Please enter your full name': 'اكتبي اسمك بالكامل.',
   'Please enter a valid WhatsApp number': 'اكتبي رقم واتساب صحيح.',
-  'Please enter a valid email address': 'اكتبي بريد إلكتروني صحيح.',
+  'Please enter a valid email address': 'راجعي الإيميل واكتبيه صح.',
   'Please choose a service': 'اختاري الخدمة.',
-  'Please choose a date within the next 90 days': 'اختاري تاريخ خلال الـ 90 يوم الجاية.',
-  'Please confirm the appointment request': 'أكدي إنك فاهمة إن ده طلب موعد مش تأكيد.',
+  'Please choose a date within the next 90 days': 'اختاري يوم في خلال الـ 90 يوم الجايين.',
+  'Please confirm the appointment request': 'علّمي على المربع عشان تأكدي إنك فاهمة إن الميعاد لسه مبدئي.',
   'Please choose no more than 3 photos': 'اختاري 3 صور كحد أقصى.',
   'Photos must be JPEG, PNG, or WebP and no larger than 10 MB each': 'الصور لازم JPEG أو PNG أو WebP وبحد أقصى 10 ميجا للصورة.',
   'Too many booking attempts. Please wait a few minutes and try again.': 'جربتي تحجزي كذا مرة. استني دقايق وجربي تاني.'
@@ -52,6 +52,9 @@ const serverErrorTextAr = {
 
 const bookingDialog = document.querySelector('#bookingDialog');
 const bookingForm = document.querySelector('#bookingForm');
+const bookingService = bookingForm?.elements.service;
+const bookingDateHelp = document.querySelector('#bookingDateHelp');
+const defaultDateHelp = bookingDateHelp?.textContent;
 const bookingDate = bookingForm?.elements.date;
 const bookingDateDisplay = bookingForm?.querySelector('#bookingDateDisplay');
 const bookingDateToggle = bookingDialog?.querySelector('[data-date-toggle]');
@@ -145,7 +148,13 @@ function prepareBookingCalendar() {
   const today = localDateValue(new Date());
   const finalDay = new Date(`${today}T00:00:00Z`);
   finalDay.setUTCDate(finalDay.getUTCDate() + Number(bookingDialog?.dataset.bookingWindow || 90));
-  bookingDateBounds = { min: today, max: finalDay.toISOString().slice(0, 10) };
+  const wig = bookingService?.value === 'Wig care & customization';
+  const firstDay = new Date(today + 'T00:00:00Z');
+  if (wig) firstDay.setUTCDate(firstDay.getUTCDate() + 1);
+  if (bookingDateHelp) bookingDateHelp.textContent = wig
+    ? (isArabic ? 'لو هتحجزي عناية أو تخصيص للباروكة، اختاري بكرة أو أي يوم بعده بتوقيت القاهرة.' : 'For wig care and customization, choose tomorrow or later (Cairo time).')
+    : defaultDateHelp;
+  bookingDateBounds = { min: firstDay.toISOString().slice(0, 10), max: finalDay.toISOString().slice(0, 10) };
   if (bookingDate.value && (bookingDate.value < bookingDateBounds.min || bookingDate.value > bookingDateBounds.max)) {
     bookingDate.value = '';
     if (bookingDateDisplay) bookingDateDisplay.value = '';
@@ -212,7 +221,7 @@ function renderCalendar() {
 
 function openCalendar() {
   if (!bookingDate || !bookingDateDisplay || !bookingCalendar || !bookingCalendarGrid) return;
-  if (!bookingDateBounds) prepareBookingCalendar();
+  prepareBookingCalendar();
   const bounds = bookingDateBounds || { min: '', max: '' };
   const selected = bookingDate.value && bookingDate.value >= bounds.min && bookingDate.value <= bounds.max ? bookingDate.value : '';
   const base = parseLocalDate(selected || bounds.min || localDateValue(new Date()));
@@ -304,7 +313,7 @@ function initBookingDatePicker() {
     const deltas = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -7, ArrowDown: 7 };
     if (!dayButton || dayButton.disabled || !(event.key in deltas)) return;
     event.preventDefault();
-    const delta = isArabic ? -deltas[event.key] : deltas[event.key];
+    const delta = isArabic && Math.abs(deltas[event.key]) === 1 ? -deltas[event.key] : deltas[event.key];
     const nextDate = parseLocalDate(dayButton.dataset.date);
     nextDate.setDate(nextDate.getDate() + delta);
     const nextValue = isoDateValue(nextDate);
@@ -344,11 +353,11 @@ function openBooking(event) {
   bookingTrigger = event.currentTarget;
   closeMenu();
   if (!bookingPending) resetBookingView();
-  prepareBookingCalendar();
   const requestedService = bookingTrigger?.dataset.service;
   if (requestedService && bookingForm?.elements.service) {
     bookingForm.elements.service.value = requestedService;
   }
+  prepareBookingCalendar();
   bookingScrollY = window.scrollY;
   // Freeze the underlying page without losing its position on mobile Safari.
   document.body.style.top = `-${bookingScrollY}px`;
@@ -381,10 +390,30 @@ bookingDialog?.addEventListener('close', () => {
   bookingTrigger?.focus({ preventScroll: true });
 });
 
+bookingService?.addEventListener('change', () => {
+  closeCalendar();
+  prepareBookingCalendar();
+});
+
+// Keep only an opaque retry token and a digest, never form fields, across reloads.
+let pendingRequest;
+async function retryToken(values) {
+  const fields = ['fullName', 'phone', 'email', 'service', 'date'].map(key => values.get(key));
+  const bytes = new TextEncoder().encode(JSON.stringify(fields));
+  const digest = Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', bytes))).join('.');
+  try { pendingRequest ??= JSON.parse(sessionStorage.getItem('lashPendingBooking')); } catch {}
+  if (pendingRequest?.digest !== digest || !pendingRequest.id) {
+    pendingRequest = { digest, id: crypto.randomUUID() };
+    try { sessionStorage.setItem('lashPendingBooking', JSON.stringify(pendingRequest)); } catch {}
+  }
+  return pendingRequest.id;
+}
+
 bookingForm?.addEventListener('submit', async event => {
   event.preventDefault();
   if (bookingPending) return;
   closeCalendar();
+  prepareBookingCalendar();
   if (bookingDate && bookingDateDisplay) {
     const bounds = bookingDateBounds || { min: '', max: '' };
     const invalid = !bookingDate.value || (bounds.min && bookingDate.value < bounds.min) || (bounds.max && bookingDate.value > bounds.max);
@@ -395,6 +424,9 @@ bookingForm?.addEventListener('submit', async event => {
     return;
   }
   const values = new FormData(bookingForm);
+  const service = values.get('service');
+  const serviceLabel = bookingService.selectedOptions[0]?.textContent.trim() || service;
+  bookingForm.inert = true;
   values.set('language', isArabic ? 'ar' : 'en');
   for (const field of campaignFields) {
     if (campaign[field]) values.set(field, campaign[field]);
@@ -409,6 +441,7 @@ bookingForm?.addEventListener('submit', async event => {
   let result;
   let uncertainSave = false;
   try {
+    values.set('requestId', await retryToken(values));
     const response = await fetch(bookingDialog.dataset.bookingEndpoint, {
       method: 'POST',
       body: values,
@@ -442,22 +475,23 @@ bookingForm?.addEventListener('submit', async event => {
     return;
   } finally {
     bookingPending = false;
+    bookingForm.inert = false;
   }
 
   const chosenDate = parseLocalDate(String(values.get('date')));
   const formattedDate = new Intl.DateTimeFormat(strings.dateLocale, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }).format(chosenDate);
-  const service = values.get('service');
-  const serviceLabel = bookingForm.elements.service.selectedOptions?.[0]?.textContent.trim() || service;
+  pendingRequest = undefined;
+  try { sessionStorage.removeItem('lashPendingBooking'); } catch {}
   const message = isArabic ? [
-    'أهلاً Lash & Laid، عايزة أطلب موعد.',
+    'أهلاً يا فريق Lash & Laid، لسه باعتة طلب حجز على الموقع.',
     '',
     `رقم الحجز: ${result.bookingReference}`,
     `الاسم بالكامل: ${values.get('fullName')}`,
     `الخدمة: ${serviceLabel}`,
-    `التاريخ المفضل: ${formattedDate}`,
-    `صور الإلهام: هبعتلكم الصور هنا بتاعة ${serviceLabel}.`,
+    `اليوم اللي يناسبني: ${formattedDate}`,
+    `لو عندي صور للّوك اللي في بالي، هبعتهالكم هنا.`,
     '',
-    'يا ريت تتواصلوا معايا عشان نتفق على التاريخ والوقت النهائيين للموعد.'
+    'يا ريت تكلموني عشان نتفق على اليوم والساعة. شكرًا ليكم!'
   ].join('\n') : [
     'Hello Lash & Laid, I would like to request an appointment.',
     '',
@@ -473,7 +507,11 @@ bookingForm?.addEventListener('submit', async event => {
   whatsappUrl.searchParams.set('text', message);
   bookingReference.textContent = result.bookingReference;
   if (bookingWarning) {
-    bookingWarning.textContent = result.warning ? strings.warningPhoto : '';
+    const photoIssue = result.warningCode === 'photo' || result.warning === 'Your request was saved, but a photo upload needs attention.';
+    const followUp = isArabic
+      ? 'طلبك اتحفظ، بس حصلت مشكلة في الإشعارات. ابعتيلنا رقم الحجز على واتساب عشان نأكد التفاصيل.'
+      : 'Your request was saved, but we had trouble sending notifications. Please send us your booking reference on WhatsApp to confirm the details.';
+    bookingWarning.textContent = result.warning ? (photoIssue ? strings.warningPhoto : followUp) : '';
     bookingWarning.hidden = !result.warning;
   }
   bookingWhatsapp.href = whatsappUrl.toString();

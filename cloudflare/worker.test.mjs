@@ -103,7 +103,7 @@ test('concurrent submissions have unique references and forwarded headers cannot
 });
 test('optional photo failure keeps booking and still sends staff notification',async()=>{
  const f=fixture(),old=globalThis.fetch;globalThis.fetch=async()=>Response.json({ok:true});f.env.PHOTOS.put=async()=>{throw Error('unavailable');};
- try{const r=await worker.fetch(request({photos:new File([Uint8Array.from([255,216,255])],'test.jpg',{type:'image/jpeg'})}),f.env,f.ctx);assert.equal(r.status,202);assert.equal((await r.json()).ok,true);await Promise.all(f.pending);assert.match(f.sql.prepare('SELECT staff_notes FROM bookings').get().staff_notes,/Photo upload/);}finally{globalThis.fetch=old;}
+ try{const r=await worker.fetch(request({photos:new File([Uint8Array.from([255,216,255])],'test.jpg',{type:'image/jpeg'})}),f.env,f.ctx);assert.equal(r.status,202);assert.equal((await r.json()).warningCode,"photo");await Promise.all(f.pending);assert.match(f.sql.prepare('SELECT staff_notes FROM bookings').get().staff_notes,/Photo upload/);}finally{globalThis.fetch=old;}
 });
 test('photo signatures reject expired links, unsigned requests and unknown paths',async()=>{
  const {env}=fixture();assert.equal((await servePhoto(new Request('https://www.lashandlaid.com/api/booking-photo'),env)).status,403);
@@ -115,7 +115,7 @@ test('notification setup failure never tells the customer to duplicate an alread
  const f=fixture();const prepare=f.env.DB.prepare;
  f.env.DB.prepare=query=>query.startsWith('INSERT INTO booking_notifications')?{bind(){return this},async run(){throw Error('unavailable')}}:prepare(query);
  const response=await worker.fetch(request(),f.env,f.ctx);
- assert.equal(response.status,202);assert.equal((await response.json()).ok,true);
+ assert.equal(response.status,202);assert.equal((await response.json()).warningCode,"notification");
  assert.equal(f.sql.prepare('SELECT count(*) n FROM bookings').get().n,1);
  assert.match(f.sql.prepare('SELECT staff_notes FROM bookings').get().staff_notes,/Notification setup/);
 });
@@ -127,4 +127,35 @@ test('legacy forwarding trusts only an HMAC-bound client address',async()=>{
  const sig=await crypto.subtle.sign('HMAC',key,enc.encode('lash-cloudflare-booking-bridge:192.0.2.2'));
  request.headers.set('X-Lash-Legacy-Auth',[...new Uint8Array(sig)].map(n=>n.toString(16).padStart(2,'0')).join(''));
  assert.equal(await clientAddress(request,env),'192.0.2.2');request.headers.set('X-Lash-Legacy-IP','192.0.2.3');assert.equal(await clientAddress(request,env),'192.0.2.1');
+});
+
+test('concurrent retries save and notify once and reject a changed request', async t => {
+  const f = fixture();
+  const send = t.mock.method(globalThis, 'fetch', async () => Response.json({ok:true}));
+  const requestId = crypto.randomUUID();
+  const responses = await Promise.all([1,2,3].map(() => worker.fetch(request({requestId}),f.env,f.ctx)));
+  assert.deepEqual(responses.map(r => r.status).sort(), [200,200,201]);
+  const bodies = await Promise.all(responses.map(r => r.json()));
+  assert.equal(new Set(bodies.map(b => b.bookingReference)).size, 1);
+  await Promise.all(f.pending);
+  assert.equal(send.mock.calls.filter(c => c.arguments[0] === 'https://example.test/receiver').length, 1);
+  const changed = await worker.fetch(request({requestId,service:'Frontal installation'}),f.env,f.ctx);
+  assert.equal(changed.status, 409);
+  assert.equal(f.sql.prepare('SELECT count(*) n FROM bookings').get().n, 1);
+  assert.equal(f.sql.prepare('SELECT value FROM booking_sequence').get().value, 1000);
+});
+
+test('wig bookings start tomorrow in Cairo and preserve long emails', async t => {
+  const f = fixture();
+  t.mock.method(globalThis, 'fetch', async () => Response.json({ok:true}));
+  const service = 'Wig care & customization';
+  const email = 'a'.repeat(60)+'@'+('b'.repeat(60)+'.').repeat(3)+'example.co';
+  assert.equal(email.length,254);
+  assert.equal((await worker.fetch(request({service}),f.env,f.ctx)).status,400);
+  assert.equal((await worker.fetch(request({email:email+'m'}),f.env,f.ctx)).status,400);
+  const today = new Intl.DateTimeFormat('en-CA',{timeZone:'Africa/Cairo'}).format(new Date());
+  const date = new Date(Date.parse(today)+86400000).toISOString().slice(0,10);
+  assert.equal((await worker.fetch(request({service,date,email}),f.env,f.ctx)).status,201);
+  await Promise.all(f.pending);
+  assert.equal(f.sql.prepare('SELECT email FROM bookings').get().email,email);
 });
